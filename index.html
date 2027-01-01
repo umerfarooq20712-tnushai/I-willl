@@ -25,6 +25,7 @@ button{cursor:pointer;color:#fff;border:1px solid #c77aff;border-radius:40px;bac
 button:active{transform:scale(.96)}
 button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 #enter{font-size:1.15rem;line-height:2.3;padding:2px 30px 8px}
+#sound{position:absolute;bottom:10px;right:10px;z-index:2;font-family:'Cormorant Garamond',Georgia,serif;font-size:1rem;padding:8px 16px}
 #next{justify-content:center;text-align:center;gap:28px}
 #next h1{font-size:2.2rem;font-weight:500}
 #next p{font-size:1.2rem;max-width:300px}
@@ -34,7 +35,10 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 <body>
 
 <main class="screen" id="home">
-  <div class="window"><canvas id="view" aria-label="Rainy sunset seen through a window"></canvas></div>
+  <div class="window">
+    <canvas id="view" aria-label="Rainy sunset seen through a window"></canvas>
+    <button id="sound">🔈 Play rain</button>
+  </div>
   <p id="quote" aria-live="polite"></p>
   <button id="enter" lang="ur" dir="rtl">حق و باطل میں فرق کرنے والا</button>
 </main>
@@ -44,6 +48,8 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
   <p>Your comeback starts here.</p>
   <button id="back">Back to the window</button>
 </section>
+
+<audio id="rain" src="rain.mp3" loop preload="auto"></audio>
 
 <script>
 /* ---------- Motivation lines (add your own inside this list) ---------- */
@@ -70,10 +76,26 @@ function showLine(){
 showLine();
 setInterval(showLine, 7000);
 
+/* ---------- Rain sound ---------- */
+const audio = document.getElementById('rain'), sound = document.getElementById('sound');
+let wantRain = false;
+const label = () => sound.textContent = audio.paused ? "🔈 Play rain" : "🔊 Stop rain";
+audio.onplay = audio.onpause = label;
+sound.onclick = () => {
+  wantRain = audio.paused;
+  if(wantRain) audio.play(); else audio.pause();
+};
+
 /* ---------- Menu buttons ---------- */
 const home = document.getElementById('home'), next = document.getElementById('next');
-document.getElementById('enter').onclick = () => { home.classList.add('hidden'); next.classList.remove('hidden'); };
-document.getElementById('back').onclick = () => { next.classList.add('hidden'); home.classList.remove('hidden'); };
+document.getElementById('enter').onclick = () => {
+  home.classList.add('hidden'); next.classList.remove('hidden');
+  audio.pause();
+};
+document.getElementById('back').onclick = () => {
+  next.classList.add('hidden'); home.classList.remove('hidden');
+  if(wantRain) audio.play();
+};
 
 /* ---------- Rainy sunset view ---------- */
 const canvas = document.getElementById('view'), ctx = canvas.getContext('2d');
