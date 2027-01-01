@@ -15,30 +15,22 @@ html,body{height:100%;background:#050505;color:#efe6ff;font-family:'Cormorant Ga
 .window{position:relative;flex:1;min-height:0;width:100%;max-width:460px;border:12px solid #140d18;border-radius:180px 180px 8px 8px;overflow:hidden;
   box-shadow:0 0 0 2px #2c1d36,0 0 60px rgba(255,120,70,.22),0 0 110px rgba(133,0,255,.25)}
 canvas{display:block;width:100%;height:100%}
-.window::before,.window::after{content:"";position:absolute;background:#140d18;box-shadow:0 0 8px #000;z-index:1}
+.window::before,.window::after{content:"";position:absolute;background:#140d18;box-shadow:0 0 8px #000}
 .window::before{left:50%;top:0;bottom:0;width:7px;margin-left:-3.5px}
 .window::after{top:46%;left:0;right:0;height:7px}
 #quote{height:118px;width:100%;max-width:460px;display:flex;align-items:center;justify-content:center;text-align:center;
   font-size:1.18rem;font-style:italic;line-height:1.35;transition:opacity 1s;text-shadow:0 0 18px rgba(133,0,255,.7)}
 button{cursor:pointer;color:#fff;border:1px solid #c77aff;border-radius:40px;background:linear-gradient(135deg,#3a0a6b,#8500ff);
-  box-shadow:0 0 24px rgba(133,0,255,.55);font-family:'Noto Nastaliq Urdu',serif;transition:transform .2s}
-button:active{transform:scale(.96)}
-button:focus-visible{outline:3px solid #fff;outline-offset:3px}
+  box-shadow:0 0 24px rgba(133,0,255,.55);font-family:'Noto Nastaliq Urdu',serif}
 #enter{font-size:1.15rem;line-height:2.3;padding:2px 30px 8px}
-#sound{position:absolute;bottom:10px;right:10px;z-index:2;font-family:'Cormorant Garamond',Georgia,serif;font-size:1rem;padding:8px 16px}
 #next{justify-content:center;text-align:center;gap:28px}
-#next h1{font-size:2.2rem;font-weight:500}
-#next p{font-size:1.2rem;max-width:300px}
 #back{font-family:'Cormorant Garamond',Georgia,serif;font-size:1.2rem;padding:10px 30px}
 </style>
 </head>
 <body>
 
 <main class="screen" id="home">
-  <div class="window">
-    <canvas id="view" aria-label="Rainy sunset seen through a window"></canvas>
-    <button id="sound">🔈 Play rain</button>
-  </div>
+  <div class="window"><canvas id="view" aria-label="Rainy sunset seen through a window"></canvas></div>
   <p id="quote" aria-live="polite"></p>
   <button id="enter" lang="ur" dir="rtl">حق و باطل میں فرق کرنے والا</button>
 </main>
@@ -52,7 +44,6 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 <audio id="rain" src="rain.mp3" loop preload="auto"></audio>
 
 <script>
-/* ---------- Motivation lines (add your own inside this list) ---------- */
 const lines = [
   "Do not give up; the beginning is always the hardest.",
   "When you feel like stopping, think about why you started.",
@@ -64,7 +55,8 @@ const lines = [
   "Will it be easy? Nope.<br>Worth it? Absolutely.",
   "One day, you'll be at the place you always wanted to be."
 ];
-const quote = document.getElementById('quote');
+const $ = id => document.getElementById(id);
+const quote = $('quote'), home = $('home'), next = $('next'), audio = $('rain');
 let bag = [], last = '';
 function showLine(){
   if(!bag.length) bag = [...lines].sort(() => Math.random() - .5);
@@ -76,118 +68,75 @@ function showLine(){
 showLine();
 setInterval(showLine, 7000);
 
-/* ---------- Rain sound ---------- */
-const audio = document.getElementById('rain'), sound = document.getElementById('sound');
+/* Rain sound and menu */
 let wantRain = false;
-const label = () => sound.textContent = audio.paused ? "🔈 Play rain" : "🔊 Stop rain";
-audio.onplay = audio.onpause = label;
-sound.onclick = () => {
-  wantRain = audio.paused;
-  if(wantRain) audio.play(); else audio.pause();
-};
+function playRain(){ audio.play().then(() => wantRain = true).catch(() => {}); }
+home.addEventListener('click', e => { if(!e.target.closest('#enter')) playRain(); });
+$('enter').onclick = () => { home.classList.add('hidden'); next.classList.remove('hidden'); audio.pause(); };
+$('back').onclick = () => { next.classList.add('hidden'); home.classList.remove('hidden'); if(wantRain) playRain(); };
 
-/* ---------- Menu buttons ---------- */
-const home = document.getElementById('home'), next = document.getElementById('next');
-document.getElementById('enter').onclick = () => {
-  home.classList.add('hidden'); next.classList.remove('hidden');
-  audio.pause();
-};
-document.getElementById('back').onclick = () => {
-  next.classList.add('hidden'); home.classList.remove('hidden');
-  if(wantRain) audio.play();
-};
-
-/* ---------- Rainy sunset view ---------- */
-const canvas = document.getElementById('view'), ctx = canvas.getContext('2d');
+/* Window view */
+const canvas = $('view'), ctx = canvas.getContext('2d');
 const scene = document.createElement('canvas'), s = scene.getContext('2d');
 const soft = document.createElement('canvas'), f = soft.getContext('2d');
+const photo = new Image();
 let W, H, rain = [], drops = [];
 const rnd = (a,b) => a + Math.random()*(b-a);
+const newDrop = () => ({x:rnd(0,W), y:rnd(0,H), r:Math.random()<.9 ? rnd(1,3) : rnd(3,6), v:0});
 
-function blob(x,y,rx,ry,color){
-  s.save(); s.translate(x,y); s.scale(1, ry/rx);
-  const g = s.createRadialGradient(0,0,0,0,0,rx);
-  g.addColorStop(0,color); g.addColorStop(1,color.replace(/[\d.]+\)$/,'0)'));
-  s.fillStyle = g; s.beginPath(); s.arc(0,0,rx,0,7); s.fill(); s.restore();
-}
-function ridge(base,height,color){
-  s.fillStyle = color; s.beginPath(); s.moveTo(0,base);
-  let y = base - height*.5;
-  for(let x=0; x<=W+8; x+=8){
-    y = Math.max(base-height, Math.min(base-4, y + rnd(-5,5)));
-    s.lineTo(x,y);
-  }
-  s.lineTo(W,base); s.fill();
-}
-function paintScene(){
-  const hz = H*.68, sx = W*.64, sy = hz - H*.09;
-  let g = s.createLinearGradient(0,0,0,hz);
-  [[0,'#120c2b'],[.35,'#37235a'],[.62,'#8a3f6b'],[.82,'#e06a4c'],[1,'#ffb35c']].forEach(c => g.addColorStop(...c));
-  s.fillStyle = g; s.fillRect(0,0,W,hz);
-  blob(sx,sy,W*.45,W*.3,'rgba(255,170,90,.75)');
-  blob(sx,sy,30,30,'rgba(255,245,200,1)');
-  for(let i=0;i<70;i++){
-    const y = rnd(0,hz*.85), high = y < hz*.45;
-    blob(rnd(-40,W+40), y, rnd(40,130), rnd(7,24), high ? 'rgba(28,18,50,.5)' : 'rgba(110,45,85,.38)');
-  }
-  ridge(hz, H*.11, '#4a2a52');
-  ridge(hz, H*.06, '#2a1834');
-  for(let x=0; x<W; ){
-    const w = rnd(14,34), h = rnd(10,H*.09);
-    s.fillStyle = '#150d1e'; s.fillRect(x,hz-h,w,h+1);
-    for(let i=0;i<5;i++){ if(Math.random()<.5){ s.fillStyle='#ffc978'; s.fillRect(x+rnd(2,w-4), hz-rnd(3,h), 2, 3); } }
-    x += w + rnd(0,5);
-  }
-  g = s.createLinearGradient(0,hz,0,H);
-  g.addColorStop(0,'#a8505a'); g.addColorStop(.3,'#3d2350'); g.addColorStop(1,'#0b0714');
-  s.fillStyle = g; s.fillRect(0,hz,W,H-hz);
-  for(let i=0;i<260;i++){
-    const y = rnd(hz,H), near = Math.random() < .5;
-    s.fillStyle = near ? `rgba(255,170,100,${rnd(.15,.65)})` : 'rgba(10,6,20,.45)';
-    const spread = 8 + (y-hz)*.35;
-    s.fillRect(near ? sx + rnd(-spread,spread) : rnd(0,W), y, rnd(6,30), 1.5);
-  }
-}
-function newDrop(){ return {x:rnd(0,W), y:rnd(0,H), r:rnd(1.5,5), v:0}; }
 function resize(){
   const d = Math.min(devicePixelRatio || 1, 2);
   W = canvas.clientWidth; H = canvas.clientHeight;
   if(!W || !H) return;
   [canvas,scene,soft].forEach(c => { c.width = W*d; c.height = H*d; });
   [ctx,s,f].forEach(c => c.setTransform(d,0,0,d,0,0));
-  paintScene();
-  f.filter = 'blur(1.6px)';               // misty glass
+  if(photo.naturalWidth){
+    const k = Math.max(W/photo.naturalWidth, H/photo.naturalHeight);
+    const w = photo.naturalWidth*k, h = photo.naturalHeight*k;
+    s.drawImage(photo, (W-w)/2, (H-h)/2, w, h);
+  } else {                                   // shown until view.jpg loads
+    const g = s.createLinearGradient(0,0,0,H);
+    g.addColorStop(0,'#120c2b'); g.addColorStop(.65,'#e06a4c'); g.addColorStop(1,'#0b0714');
+    s.fillStyle = g; s.fillRect(0,0,W,H);
+  }
+  f.filter = 'blur(2px) brightness(.9)';
   f.drawImage(scene,0,0,W,H);
-  rain = Array.from({length:170}, () => ({x:rnd(0,W+60), y:rnd(0,H), l:rnd(10,24), v:rnd(9,16)}));
-  drops = Array.from({length:90}, newDrop);
+  rain = Array.from({length:220}, () => {
+    const z = Math.random();                 // far rain is small, near rain is big
+    return {x:rnd(0,W+60), y:rnd(0,H), l:6+z*22, v:7+z*11, w:.4+z, a:.08+z*.22};
+  });
+  drops = Array.from({length:220}, newDrop);
 }
 function draw(){
   ctx.drawImage(soft,0,0,W,H);
-  ctx.strokeStyle = 'rgba(220,210,255,.25)'; ctx.lineWidth = 1; ctx.beginPath();
   for(const r of rain){
-    ctx.moveTo(r.x,r.y); ctx.lineTo(r.x - r.l*.2, r.y + r.l);
-    r.y += r.v; r.x -= r.v*.2;
+    ctx.strokeStyle = `rgba(225,225,245,${r.a})`; ctx.lineWidth = r.w;
+    ctx.beginPath(); ctx.moveTo(r.x,r.y); ctx.lineTo(r.x - r.l*.15, r.y + r.l); ctx.stroke();
+    r.y += r.v; r.x -= r.v*.15;
     if(r.y > H){ r.y = -r.l; r.x = rnd(0,W+60); }
   }
-  ctx.stroke();
   for(const p of drops){
-    if(!p.v && p.r > 3 && Math.random() < .002) p.v = rnd(.5,2.2);   // drop starts sliding
+    if(!p.v && p.r > 3 && Math.random() < .002) p.v = rnd(.5,2.2);
     if(p.v){
-      ctx.fillStyle = 'rgba(230,220,255,.12)';
-      ctx.fillRect(p.x-1, p.y-26, 2, 24);
+      ctx.fillStyle = 'rgba(230,230,255,.1)'; ctx.fillRect(p.x-1, p.y-30, 2, 28);
       p.y += p.v;
       if(p.y > H) Object.assign(p, newDrop(), {y:0});
     }
     ctx.save();
-    ctx.beginPath(); ctx.ellipse(p.x,p.y,p.r,p.r*1.25,0,0,7); ctx.clip();
-    ctx.translate(p.x,p.y); ctx.scale(-1,-1);            // real drops flip the view
-    ctx.drawImage(scene, -p.x*1, -p.y*1 - p.r, W, H);
+    ctx.beginPath(); ctx.ellipse(p.x,p.y,p.r,p.r*1.2,0,0,7); ctx.clip();
+    ctx.translate(p.x,p.y); ctx.scale(-1,-1);   // drops flip the view
+    ctx.drawImage(scene, -p.x, -p.y-p.r, W, H);
     ctx.restore();
-    ctx.strokeStyle = 'rgba(255,255,255,.35)';
-    ctx.beginPath(); ctx.arc(p.x,p.y,p.r*.85,.4,2.2); ctx.stroke();
+    ctx.lineWidth = .8;
+    ctx.strokeStyle = 'rgba(0,0,0,.4)';
+    ctx.beginPath(); ctx.arc(p.x,p.y,p.r,3.5,6); ctx.stroke();
+    ctx.strokeStyle = 'rgba(255,255,255,.5)';
+    ctx.beginPath(); ctx.arc(p.x,p.y,p.r*.8,.5,2); ctx.stroke();
   }
   requestAnimationFrame(draw);
 }
+photo.onload = resize;
+photo.src = 'view.jpg';
 new ResizeObserver(resize).observe(canvas);
 resize();
 draw();
