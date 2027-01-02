@@ -4,526 +4,142 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>The Last Comeback</title>
-
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@1,500&family=Noto+Nastaliq+Urdu:wght@600&display=swap" rel="stylesheet">
-
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@1,500&family=Noto+Nastaliq+Urdu:wght@600&family=Syne:wght@500;700;800&display=swap" rel="stylesheet">
 <style>
-:root{
---orange:#e8793f;
---bright:#ffad70;
---gold:#ffd0a0;
---text:#fff0e5;
-}
-
 *{box-sizing:border-box;margin:0;padding:0}
-
-html,body{
-height:100%;
-background:#080604;
-color:var(--text);
-font-family:'Cormorant Garamond',Georgia,serif;
-overflow:hidden;
-}
-
-.screen,#panel{
-position:fixed;
-inset:0;
-padding:calc(20px + env(safe-area-inset-top)) 18px calc(20px + env(safe-area-inset-bottom));
-background:radial-gradient(ellipse at 50% 35%,#29150c,#100906 48%,#050403 85%);
-}
-
-.screen{
-display:flex;
-flex-direction:column;
-align-items:center;
-gap:14px;
-transition:opacity .8s;
-}
-
-.hidden{
-opacity:0;
-visibility:hidden;
-pointer-events:none;
-}
-
-.window{
-position:relative;
-flex:1;
-min-height:0;
-width:100%;
-max-width:460px;
-border:12px solid #180e09;
-border-radius:180px 180px 8px 8px;
-overflow:hidden;
-box-shadow:0 0 0 2px #492516,0 0 45px rgba(255,120,60,.22);
-}
-
+html,body{height:100%;background:#080604;color:#fff0e5;font-family:'Cormorant Garamond',Georgia,serif;overflow:hidden}
+.screen,#panel{position:fixed;inset:0;padding:calc(20px + env(safe-area-inset-top)) 18px calc(20px + env(safe-area-inset-bottom));background:radial-gradient(ellipse at 50% 35%,#29150c,#100906 48%,#050403 85%)}
+.screen{display:flex;flex-direction:column;align-items:center;gap:14px;transition:opacity .8s}
+.hidden{opacity:0;visibility:hidden;pointer-events:none}
+.window{position:relative;flex:1;min-height:0;width:100%;max-width:460px;border:12px solid #180e09;border-radius:180px 180px 8px 8px;overflow:hidden;box-shadow:0 0 0 2px #492516,0 0 45px #ff783c38}
 canvas{display:block;width:100%;height:100%}
-
-.window::before,.window::after{
-content:"";
-position:absolute;
-background:#180e09;
-z-index:3;
-}
-
-.window::before{
-left:50%;top:0;bottom:0;
-width:7px;margin-left:-3.5px;
-}
-
-.window::after{
-top:46%;left:0;right:0;height:7px;
-}
-
-#quote,#nextQuote{
-width:100%;
-max-width:440px;
-min-height:115px;
-display:flex;
-align-items:center;
-justify-content:center;
-text-align:center;
-font-size:1.22rem;
-font-style:italic;
-line-height:1.45;
-transition:opacity 1s;
-color:#ffeadb;
-text-shadow:0 0 15px rgba(255,145,80,.3);
-}
-
-button{
-cursor:pointer;
-color:#fff4eb;
-border:1px solid rgba(232,121,63,.65);
-border-radius:20px;
-background:linear-gradient(135deg,#6e3018,#35170d 65%,#170b07);
-box-shadow:0 0 14px rgba(232,121,63,.2);
-font:italic 500 1.2rem 'Cormorant Garamond',Georgia,serif;
-min-height:46px;
-padding:8px 18px;
-transition:transform .2s;
-}
-
+.window::before,.window::after{content:"";position:absolute;background:#180e09;z-index:3}
+.window::before{left:50%;top:0;bottom:0;width:7px;margin-left:-3.5px}
+.window::after{top:46%;left:0;right:0;height:7px}
+#quote,#nextQuote{width:100%;max-width:440px;min-height:115px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:1.22rem;font-style:italic;line-height:1.45;text-shadow:0 0 15px #ff91504d}
+button,.add{cursor:pointer;color:#fff4eb;border:1px solid #e8793fa6;border-radius:20px;background:linear-gradient(135deg,#6e3018,#35170d 65%,#170b07);box-shadow:0 0 14px #e8793f33;font:italic 500 1.1rem 'Cormorant Garamond',Georgia,serif;min-height:42px;padding:8px 15px}
 button:active{transform:scale(.96)}
-
-#enter{
-font:600 1.15rem/2.3 'Noto Nastaliq Urdu',serif;
-border-radius:40px;
-padding:2px 30px 8px;
-background:linear-gradient(135deg,#7b3518,#d76b32);
-border-color:#ffb078;
-box-shadow:0 0 24px rgba(232,121,63,.4);
-}
-
-#next{
-overflow-y:auto;
-scrollbar-width:thin;
-scrollbar-color:#b85c2b transparent;
-}
-
-.top{
-width:100%;
-max-width:540px;
-display:flex;
-align-items:flex-start;
-gap:12px;
-}
-
-.menu{
-flex:1;
-display:flex;
-flex-direction:column;
-gap:16px;
-}
-
-.menu button{
-min-height:64px;
-text-align:left;
-font-size:1.35rem;
-border:1px solid rgba(255,173,112,.45);
-background:linear-gradient(135deg,rgba(115,49,22,.55),rgba(24,12,8,.95));
-box-shadow:0 0 18px rgba(232,121,63,.16);
-}
-
-#back{
-width:76px;
-min-height:64px;
-padding:6px;
-font-size:1rem;
-}
-
-h1{
-font-size:2.4rem;
-font-weight:500;
-font-style:italic;
-text-align:center;
-margin-top:14px;
-color:#ffd0a0;
-text-shadow:0 0 5px rgba(255,190,135,.7),0 0 15px rgba(232,121,63,.65),0 0 32px rgba(232,121,63,.35);
-}
-
-.sub{
-color:#e9a477;
-font-style:italic;
-font-size:1.1rem;
-}
-
-.credit{
-width:100%;
-max-width:420px;
-margin-top:auto;
-padding:15px 18px;
-text-align:center;
-font-style:italic;
-font-size:1.1rem;
-line-height:1.5;
-color:#ffbd91;
-border:1px solid rgba(232,121,63,.55);
-border-radius:15px;
-background:linear-gradient(135deg,rgba(83,37,19,.45),rgba(20,10,6,.9));
-box-shadow:0 0 18px rgba(232,121,63,.15),inset 0 0 20px rgba(232,121,63,.06);
-}
-
-#panel{
-z-index:5;
-overflow-y:auto;
-text-align:center;
-background:radial-gradient(ellipse at 50% 30%,#32180d,#100906 65%,#050403);
-}
-
+#enter{font:600 1.15rem/2.3 'Noto Nastaliq Urdu',serif;border-radius:40px;padding:2px 30px 8px;background:linear-gradient(135deg,#7b3518,#d76b32)}
+#next{overflow-y:auto}
+.top{width:100%;max-width:540px;display:flex;align-items:flex-start;gap:12px}
+.menu{flex:1;display:flex;flex-direction:column;gap:16px}
+.menu button{min-height:64px;text-align:left;font-size:1.35rem}
+#back{width:76px;min-height:64px;padding:6px;font-size:1rem}
+h1{font-size:2.4rem;font-weight:500;font-style:italic;text-align:center;margin-top:14px;color:#ffd0a0;text-shadow:0 0 15px #e8793fa6}
+.credit{width:100%;max-width:420px;margin-top:auto;padding:15px;text-align:center;font-style:italic;font-size:1.1rem;line-height:1.5;color:#ffbd91;border:1px solid #e8793f8c;border-radius:15px}
+#panel{z-index:5;overflow-y:auto;text-align:center}
 #panel[hidden],.view[hidden]{display:none}
-
-.wrap{
-max-width:440px;
-margin:0 auto;
-display:flex;
-flex-direction:column;
-gap:16px;
-}
-
-.row{
-display:flex;
-gap:12px;
-justify-content:center;
-align-items:center;
-}
-
-.grid{
-display:grid;
-grid-template-columns:repeat(7,1fr);
-gap:6px;
-}
-
-.grid button{
-min-height:0;
-padding:0;
-aspect-ratio:1;
-border-radius:10px;
-font-size:1rem;
-}
-
-.grid .s{
-background:linear-gradient(145deg,#e8793f,#963e1d);
-border-color:#ffad70;
-box-shadow:0 0 12px rgba(232,121,63,.25);
-}
-
-.grid .d{
-background:linear-gradient(145deg,#a83232,#561b20);
-border-color:#e65c59;
-box-shadow:0 0 12px rgba(200,50,50,.2);
-}
-
+.wrap{width:100%;max-width:460px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
+.row{display:flex;gap:8px;justify-content:center;align-items:center;flex-wrap:wrap}
+.grid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.grid button{min-height:0;padding:0;aspect-ratio:1;border-radius:10px;font-size:1rem}
+.grid .s{background:#c65d2c}
+.grid .d{background:#842a2d}
 .grid .today{border:2px solid #ffd0a0}
-.grid button:disabled{opacity:.3}
-
-#time{
-font-size:5rem;
-color:#ffb078;
-text-shadow:0 0 25px rgba(232,121,63,.5);
-}
-
-audio#player{
-width:100%;
-accent-color:var(--orange);
-}
-
-/* CALENDAR STATISTICS */
-
-.stats{
-margin-top:22px;
-padding:20px 16px;
-border:1px solid rgba(232,121,63,.45);
-border-radius:18px;
-background:linear-gradient(145deg,rgba(90,40,20,.35),rgba(15,8,5,.8));
-box-shadow:0 0 20px rgba(232,121,63,.12);
-}
-
-.stats h3{
-font-size:1.45rem;
-font-weight:500;
-color:#ffd0a0;
-margin-bottom:16px;
-}
-
-.chart{
-width:155px;
-height:155px;
-border-radius:50%;
-margin:0 auto 18px;
-background:conic-gradient(#e8793f 0deg 0deg,#a83232 0deg 360deg);
-position:relative;
-box-shadow:0 0 25px rgba(232,121,63,.16);
-}
-
-.chart::after{
-content:"";
-position:absolute;
-inset:27px;
-border-radius:50%;
-background:#170c07;
-border:1px solid rgba(255,173,112,.25);
-}
-
-.chart-center{
-position:absolute;
-z-index:1;
-inset:0;
-display:flex;
-align-items:center;
-justify-content:center;
-flex-direction:column;
-font-size:1.1rem;
-color:#ffdabd;
-}
-
-.chart-center strong{
-font-size:1.8rem;
-color:#ffd0a0;
-}
-
-.legend{
-display:flex;
-flex-direction:column;
-gap:10px;
-text-align:left;
-}
-
-.legend-row{
-display:flex;
-justify-content:space-between;
-align-items:center;
-font-size:1.1rem;
-padding:9px 12px;
-border-radius:10px;
-background:rgba(255,255,255,.035);
-}
-
-.legend-name{
-display:flex;
-align-items:center;
-gap:9px;
-}
-
-.dot{
-width:12px;
-height:12px;
-border-radius:50%;
-display:inline-block;
-}
-
-.orange-dot{background:#e8793f}
-.red-dot{background:#a83232}
-
-#greater{
-margin-top:15px;
-font-size:1.15rem;
-color:#ffd0a0;
-font-style:italic;
-}
-
-#notice{
-position:fixed;
-left:50%;
-bottom:90px;
-transform:translateX(-50%);
-width:max-content;
-max-width:85%;
-padding:12px 20px;
-border:1px solid var(--bright);
-border-radius:25px;
-background:#25130b;
-color:#ffe5d0;
-box-shadow:0 0 16px rgba(232,121,63,.28);
-opacity:0;
-transition:opacity .3s;
-z-index:10;
-pointer-events:none;
-}
-
+button:disabled{opacity:.3}
+#time{font-size:5rem;color:#ffb078}
+.box{padding:18px 15px;border:1px solid #e8793f73;border-radius:18px;background:linear-gradient(145deg,#21120d,#0b0705)}
+.chart{width:145px;height:145px;border-radius:50%;margin:14px auto;display:flex;align-items:center;justify-content:center;background:#51301f}
+.chart span{width:95px;height:95px;border-radius:50%;background:#170c07;line-height:95px;font-size:1.8rem}
+.music{font-family:'Syne',sans-serif}
+.music button,.music .add{font:500 .75rem 'Syne',sans-serif}
+.music h2{color:#ffd0a0;font-size:1.15rem;margin-bottom:12px}
+#visualizer{height:125px;border-radius:12px}
+#songTitle{margin-top:14px;font-weight:800;color:#ffbd91;overflow-wrap:anywhere}
+#songStatus{font-size:.65rem;color:#9d7965;letter-spacing:2px}
+input[type=range]{width:100%;accent-color:#e8793f;margin-top:12px}
+.between{justify-content:space-between;font-size:.75rem}
+.music .row{margin-top:10px}
+.music button.on,.music #playSong{background:#e8793f;color:#160b06}
+#songList{list-style:none;max-height:270px;overflow-y:auto;text-align:left}
+#songList li{display:flex;align-items:center;gap:5px;padding:7px 3px;border-bottom:1px solid #ffad7018;font-size:.75rem}
+#songList li.current{color:#ffad70;background:#e8793f14}
+#songList span{flex:1;min-width:0;overflow-wrap:anywhere;cursor:pointer}
+#songList button{min-height:28px;min-width:28px;padding:3px}
+.music .add{display:block;margin-top:12px}
+#notice{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);width:max-content;max-width:85%;padding:12px 20px;border:1px solid #ffad70;border-radius:25px;background:#25130b;opacity:0;transition:opacity .3s;z-index:10;pointer-events:none}
 #notice.show{opacity:1}
 </style>
 </head>
-
 <body>
-
 <main class="screen" id="home">
-
-<div class="window">
-<canvas id="view" aria-label="Rainy sunset through a window"></canvas>
-</div>
-
+<div class="window"><canvas id="view" aria-label="Rainy sunset through a window"></canvas></div>
 <p id="quote"></p>
-
-<button id="enter" lang="ur" dir="rtl">
-حق و باطل میں فرق کرنے والا
-</button>
-
+<button id="enter" lang="ur" dir="rtl">حق و باطل میں فرق کرنے والا</button>
 </main>
 
-
 <section class="screen hidden" id="next">
-
 <div class="top">
-
 <div class="menu">
-
 <button data-view="streak">streak calendar 📅</button>
-
 <button data-view="songs">songs and motivation</button>
-
 <button data-view="urge">urge distraction</button>
-
 </div>
-
 <button id="back">back to<br>window</button>
-
 </div>
-
 <h1>Welcome, Umer.</h1>
-
-<p class="sub">Your comeback starts here.</p>
-
+<p>Your comeback starts here.</p>
 <p id="nextQuote"></p>
-
-<footer class="credit">
-credit Umer farooq who want to change<br>
-his life
-</footer>
-
+<footer class="credit">credit Umer farooq who want to change<br>his life</footer>
 </section>
 
-
-<div id="panel" hidden>
-
-<div class="wrap">
-
+<div id="panel" hidden><div class="wrap">
 <button id="close">Back to menu</button>
 
 <div class="view wrap" id="v-streak">
-
 <h2 id="count"></h2>
-
-<div class="row">
-<button id="prev">‹</button>
-<b id="month"></b>
-<button id="fwd">›</button>
-</div>
-
+<div class="row"><button id="prev">‹</button><b id="month"></b><button id="fwd">›</button></div>
 <div class="grid" id="grid"></div>
-
 <p>Tap a day: orange = successful, red = failed.</p>
-
-<!-- PIE CHART -->
-
-<section class="stats">
-
+<section class="box">
 <h3>Your progress</h3>
-
-<div class="chart" id="chart">
-<div class="chart-center">
-<strong id="total">0</strong>
-<span>marked days</span>
-</div>
-</div>
-
-<div class="legend">
-
-<div class="legend-row">
-<span class="legend-name">
-<span class="dot orange-dot"></span>
-Successful
-</span>
-<strong id="successPercent">0%</strong>
-</div>
-
-<div class="legend-row">
-<span class="legend-name">
-<span class="dot red-dot"></span>
-Failed
-</span>
-<strong id="failedPercent">0%</strong>
-</div>
-
-</div>
-
-<p id="greater">No marked days yet.</p>
-
+<div class="chart" id="chart"><span id="total">0</span></div>
+<p>Marked days</p>
+<p>🟧 Successful: <b id="successPercent">0%</b></p>
+<p>🟥 Failed: <b id="failedPercent">0%</b></p>
+<p id="greater"></p>
 </section>
-
 </div>
 
-
-<div class="view wrap" id="v-songs">
-
-<h2>Songs</h2>
-
-<input type="file" id="files" accept="audio/*" multiple>
-
-<div class="wrap" id="list"></div>
-
-<audio id="player" controls></audio>
-
+<div class="view wrap" id="v-songs" hidden>
+<div class="music box">
+<h2>◈ DUNE PLAYER</h2>
+<canvas id="visualizer" width="900" height="300"></canvas>
+<div id="songTitle">Add a song to begin</div>
+<div id="songStatus">YOUR PERSONAL SOUNDTRACK</div>
+<input type="range" id="seek" min="0" max="1000" value="0" aria-label="Song position">
+<div class="row between"><span id="currentTime">0:00</span><span id="duration">0:00</span></div>
+<div class="row">
+<button id="previous" aria-label="Previous">|◀</button>
+<button id="rewind">−10</button>
+<button id="playSong" aria-label="Play or pause">▶</button>
+<button id="forward">+10</button>
+<button id="nextSong" aria-label="Next">▶|</button>
+</div>
+<div class="row"><button id="shuffle">SHUFFLE OFF</button><button id="repeat">REPEAT OFF</button></div>
+<input type="range" id="volume" min="0" max="1" step=".01" value=".8" aria-label="Volume">
+<h3>YOUR QUEUE <small id="queueCount"></small></h3>
+<ol id="songList"></ol>
+<label class="add">+ ADD SONGS TO QUEUE<input type="file" id="songFiles" accept="audio/*" multiple hidden></label>
+</div>
 </div>
 
-
-<div class="view wrap" id="v-urge">
-
+<div class="view wrap" id="v-urge" hidden>
 <h2>Wait 10 minutes</h2>
-
 <p>Stand up, drink some water, and move away from the trigger.</p>
-
 <div id="time">10:00</div>
-
 <button id="go">Start timer</button>
-
 <button id="reset">Reset</button>
-
 </div>
-
-</div>
-
-</div>
-
+</div></div>
 
 <div id="notice"></div>
-
-<!-- RAIN AUDIO -->
-
 <audio id="rain" src="brom.mp3" loop preload="auto" autoplay></audio>
-
+<audio id="musicAudio" preload="metadata"></audio>
 
 <script>
-
 const $=id=>document.getElementById(id);
-
-const home=$('home');
-const next=$('next');
-const audio=$('rain');
-
-
-/* MOTIVATION QUOTES */
+const home=$('home'),next=$('next'),rainAudio=$('rain'),audio=$('musicAudio');
 
 const lines=[
 "Do not give up; the beginning is always the hardest.",
@@ -536,476 +152,239 @@ const lines=[
 "Will it be easy? Nope. Worth it? Absolutely.",
 "One day, you'll be at the place you always wanted to be."
 ];
-
 let line=Math.floor(Math.random()*lines.length);
-
-function showLine(){
-line=(line+1)%lines.length;
-$('quote').textContent=$('nextQuote').textContent=lines[line];
-}
-
-showLine();
-setInterval(showLine,7000);
-
-
-/* NOTIFICATIONS */
+function showLine(){line=(line+1)%lines.length;$('quote').textContent=$('nextQuote').textContent=lines[line]}
+showLine();setInterval(showLine,7000);
 
 let noticeTimer;
-
 function showNotice(m){
-
-$('notice').textContent=m;
-$('notice').classList.add('show');
-
+$('notice').textContent=m;$('notice').classList.add('show');
 clearTimeout(noticeTimer);
-
-noticeTimer=setTimeout(
-()=>$('notice').classList.remove('show'),
-2000
-);
-
+noticeTimer=setTimeout(()=>$('notice').classList.remove('show'),2200);
 }
 
+function playRain(){if(!home.classList.contains('hidden'))rainAudio.play().catch(()=>{})}
+addEventListener('load',playRain);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)playRain()});
+home.onpointerdown=e=>{if(e.target.id!=='enter')playRain()};
+$('enter').onclick=()=>{rainAudio.pause();rainAudio.currentTime=0;home.classList.add('hidden');next.classList.remove('hidden')};
+$('back').onclick=()=>{next.classList.add('hidden');home.classList.remove('hidden');playRain()};
 
-/* RAIN SOUND AND SCREENS */
-
-function playRain(){
-
-if(!home.classList.contains('hidden')){
-audio.play().catch(()=>{
-console.log('Browser blocked automatic audio playback.');
-});
-}
-
-}
-
-// Try to start audio immediately when the page loads.
-window.addEventListener('load',()=>{
-playRain();
-});
-
-// Also retry when the page becomes active.
-document.addEventListener('visibilitychange',()=>{
-if(!document.hidden)playRain();
-});
-
-home.onpointerdown=e=>{
-if(e.target.id!=='enter')playRain();
-};
-
-$('enter').onclick=()=>{
-
-audio.pause();
-audio.currentTime=0;
-
-home.classList.add('hidden');
-next.classList.remove('hidden');
-
-};
-
-$('back').onclick=()=>{
-
-next.classList.add('hidden');
-home.classList.remove('hidden');
-
-playRain();
-
-};
-
-
-/* FEATURE NAVIGATION */
-
-document.querySelectorAll('[data-view]').forEach(b=>{
-
-b.onclick=()=>{
-
-document.querySelectorAll('.view').forEach(v=>{
-v.hidden=v.id!=='v-'+b.dataset.view;
-});
-
-$('panel').hidden=false;
-$('panel').scrollTop=0;
-
+document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>{
+document.querySelectorAll('.view').forEach(v=>v.hidden=v.id!=='v-'+b.dataset.view);
+$('panel').hidden=false;$('panel').scrollTop=0;
 if(b.dataset.view==='streak')calendar();
-
-};
-
 });
-
 $('close').onclick=()=>$('panel').hidden=true;
 
+const make=(tag,text,cls)=>{const e=document.createElement(tag);e.textContent=text;if(cls)e.className=cls;return e};
 
-/* STORAGE */
-
-const load=(k,d)=>{
-
-try{
-return JSON.parse(localStorage.getItem(k))||d;
-}catch{
-return d;
-}
-
-};
-
-const store=(k,v)=>{
-
-try{
-localStorage.setItem(k,JSON.stringify(v));
-return true;
-}catch{
-showNotice('Could not save');
-return false;
-}
-
-};
-
-const make=(tag,text,cls)=>{
-
-const e=document.createElement(tag);
-e.textContent=text;
-
-if(cls)e.className=cls;
-
-return e;
-
-};
-
-
-/* STREAK CALENDAR */
-
-const days=load('days',{});
-
-const key=d=>d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();
-
-const shown=new Date();
-shown.setDate(1);
+/* CALENDAR */
+let days={};
+try{days=JSON.parse(localStorage.getItem('days'))||{}}catch{}
+const dateKey=d=>d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();
+const shown=new Date();shown.setDate(1);
 
 function updateStats(){
-
-let successful=0;
-let failed=0;
-
-Object.values(days).forEach(v=>{
-
-if(v==='s')successful++;
-if(v==='d')failed++;
-
-});
-
-const total=successful+failed;
-
-const success=total?Math.round(successful/total*100):0;
-const failure=total?100-success:0;
-
-$('total').textContent=total;
-$('successPercent').textContent=success+'%';
-$('failedPercent').textContent=failure+'%';
-
-const successAngle=total?(successful/total)*360:0;
-
-$('chart').style.background=
-`conic-gradient(
-#e8793f 0deg ${successAngle}deg,
-#a83232 ${successAngle}deg 360deg
-)`;
-
-if(!total){
-
-$('greater').textContent='No marked days yet.';
-
-}else if(successful>failed){
-
-$('greater').textContent='Successful days are greater. Keep going!';
-
-}else if(failed>successful){
-
-$('greater').textContent='Failed days are greater. You can start again.';
-
-}else{
-
-$('greater').textContent='Both are equal. Keep building consistency.';
-
+const v=Object.values(days);
+const s=v.filter(x=>x==='s').length,f=v.filter(x=>x==='d').length,t=s+f;
+const p=t?Math.round(s/t*100):0;
+$('total').textContent=t;
+$('successPercent').textContent=p+'%';
+$('failedPercent').textContent=(t?100-p:0)+'%';
+$('chart').style.background=t?`conic-gradient(#e8793f ${s/t*360}deg,#a83232 0)`:'#51301f';
+$('greater').textContent=!t?'No marked days yet.':s>f?'Successful days are greater. Keep going!':f>s?'Failed days are greater. You can start again.':'Both are equal. Keep building consistency.';
 }
-
-}
-
 
 function calendar(){
-
-const y=shown.getFullYear();
-const m=shown.getMonth();
-const now=new Date();
-const g=$('grid');
-
-$('month').textContent=shown.toLocaleDateString('en',{
-month:'long',
-year:'numeric'
-});
-
-g.replaceChildren(...[...'SMTWTFS'].map(x=>make('b',x)));
-
-for(let i=0;i<shown.getDay();i++){
-g.append(make('span',''));
-}
-
-const total=new Date(y,m+1,0).getDate();
-
-for(let n=1;n<=total;n++){
-
-const date=new Date(y,m,n);
-const k=key(date);
-
-const b=make('button',n,(days[k]||'')+(k===key(now)?' today':''));
-
-b.disabled=date>now;
-
+const y=shown.getFullYear(),m=shown.getMonth(),today=new Date(),grid=$('grid');
+$('month').textContent=shown.toLocaleDateString('en',{month:'long',year:'numeric'});
+grid.replaceChildren(...[...'SMTWTFS'].map(x=>make('b',x)));
+for(let i=0;i<shown.getDay();i++)grid.append(make('span',''));
+for(let n=1;n<=new Date(y,m+1,0).getDate();n++){
+const date=new Date(y,m,n),key=dateKey(date);
+const b=make('button',n,(days[key]||'')+(key===dateKey(today)?' today':''));
+b.disabled=date>today;
 b.onclick=()=>{
-
-// First tap: successful (orange)
-// Second tap: failed (red)
-// Third tap: clear
-
-const order=['','s','d'];
-
-const current=days[k]||'';
-const nextIndex=(order.indexOf(current)+1)%order.length;
-const value=order[nextIndex];
-
-if(value){
-days[k]=value;
-}else{
-delete days[k];
-}
-
-store('days',days);
+const value={s:'d',d:''}[days[key]]??'s';
+if(value)days[key]=value;else delete days[key];
+try{localStorage.setItem('days',JSON.stringify(days))}catch{showNotice('Could not save')}
 calendar();
-
 };
-
-g.append(b);
-
+grid.append(b);
 }
-
-let c=0;
-const d=new Date();
-
-if(!days[key(d)])d.setDate(d.getDate()-1);
-
-while(days[key(d)]==='s'){
-
-c++;
-d.setDate(d.getDate()-1);
-
-}
-
-$('count').textContent=c+' day streak';
-
+let streak=0;const d=new Date();
+if(days[dateKey(d)]!=='s')d.setDate(d.getDate()-1);
+while(days[dateKey(d)]==='s'){streak++;d.setDate(d.getDate()-1)}
+$('count').textContent=streak+' day streak';
 updateStats();
+}
+$('prev').onclick=()=>{shown.setMonth(shown.getMonth()-1);calendar()};
+$('fwd').onclick=()=>{shown.setMonth(shown.getMonth()+1);calendar()};
 
+/* MUSIC */
+const queue=['rebolation','slay','noche','jeito','phao','bloody','qmiir','para','warrio','yala','cheema','mortal','seinte','sempero','brodyoga','nada'].map(name=>({name,src:name+'.mp3'}));
+let current=-1,shuffle=false,repeat='off',actx,analyser,data;
+audio.volume=.8;
+const fmt=s=>Number.isFinite(s)?Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0'):'0:00';
+
+function resetTimes(){$('seek').value=0;$('currentTime').textContent=$('duration').textContent='0:00'}
+
+function loadSong(i,autoplay=true){
+if(!queue[i])return;
+current=i;audio.src=queue[i].src;
+$('songTitle').textContent=queue[i].name;
+$('songStatus').textContent='NOW SELECTED';
+resetTimes();renderQueue();
+if(autoplay)playSong();
 }
 
-$('prev').onclick=()=>{
-shown.setMonth(shown.getMonth()-1);
-calendar();
-};
-
-$('fwd').onclick=()=>{
-shown.setMonth(shown.getMonth()+1);
-calendar();
-};
-
-
-/* SONGS */
-
-const SONGS=[];
-
-const player=$('player');
-
-function addSong(name,src){
-
-const b=make('button',name);
-
-b.onclick=()=>{
-
-player.src=src;
-
-player.play().catch(()=>{
-showNotice('This song could not play');
-});
-
-};
-
-$('list').append(b);
-
+function initAudio(){
+const AC=window.AudioContext||window.webkitAudioContext;
+if(actx||!AC||location.protocol==='file:')return;
+actx=new AC();analyser=actx.createAnalyser();analyser.fftSize=128;
+data=new Uint8Array(analyser.frequencyBinCount);
+actx.createMediaElementSource(audio).connect(analyser);
+analyser.connect(actx.destination);
 }
 
-SONGS.forEach(n=>addSong(n,encodeURI(n)));
+function playSong(){
+if(current<0){if(queue.length)loadSong(0);else showNotice('Your queue is empty');return}
+initAudio();
+if(actx)actx.resume();
+audio.play().catch(()=>showNotice('Could not play this song. Check its filename.'));
+}
 
-$('files').onchange=e=>{
+const vc=$('visualizer').getContext('2d');
+(function draw(){
+requestAnimationFrame(draw);
+vc.clearRect(0,0,900,300);
+if(analyser)analyser.getByteFrequencyData(data);
+vc.fillStyle='#ff9a55';
+for(let i=0;i<48;i++){
+const h=Math.max(6,(analyser?data[i]/255:.04)*240);
+vc.fillRect(i*19,(300-h)/2,11,h);
+}
+})();
 
-[...e.target.files].forEach(f=>{
-addSong(f.name,URL.createObjectURL(f));
-});
+$('playSong').onclick=()=>{if(current<0||audio.paused)playSong();else audio.pause()};
+audio.onplay=()=>{$('playSong').textContent='Ⅱ';$('songStatus').textContent='NOW PLAYING'};
+audio.onpause=()=>{$('playSong').textContent='▶';$('songStatus').textContent='PAUSED'};
 
+function nextSong(step=1){
+const n=queue.length;
+if(!n)return;
+if(current<0){loadSong(0);return}
+let i=current+step;
+if(shuffle&&n>1)do{i=Math.floor(Math.random()*n)}while(i===current);
+else if(i<0||i>=n)i=repeat==='all'?(i+n)%n:current;
+loadSong(i);
+}
+$('nextSong').onclick=()=>nextSong(1);
+$('previous').onclick=()=>{if(audio.currentTime>3)audio.currentTime=0;else nextSong(-1)};
+$('rewind').onclick=()=>{if(audio.duration)audio.currentTime=Math.max(0,audio.currentTime-10)};
+$('forward').onclick=()=>{if(audio.duration)audio.currentTime=Math.min(audio.duration,audio.currentTime+10)};
+audio.ontimeupdate=()=>{$('currentTime').textContent=fmt(audio.currentTime);if(audio.duration)$('seek').value=audio.currentTime/audio.duration*1000};
+audio.onloadedmetadata=()=>$('duration').textContent=fmt(audio.duration);
+$('seek').oninput=e=>{if(audio.duration)audio.currentTime=e.target.value/1000*audio.duration};
+$('volume').oninput=e=>audio.volume=+e.target.value;
+$('shuffle').onclick=()=>{shuffle=!shuffle;$('shuffle').textContent=shuffle?'SHUFFLE ON':'SHUFFLE OFF';$('shuffle').classList.toggle('on',shuffle)};
+$('repeat').onclick=()=>{repeat={off:'all',all:'one',one:'off'}[repeat];$('repeat').textContent='REPEAT '+repeat.toUpperCase();$('repeat').classList.toggle('on',repeat!=='off')};
+audio.onended=()=>{
+if(repeat==='one')playSong();
+else if(current<queue.length-1||repeat==='all'||shuffle)nextSong(1);
+else $('songStatus').textContent='QUEUE FINISHED';
 };
 
+function renderQueue(){
+$('songList').replaceChildren();
+$('queueCount').textContent=queue.length+' TRACKS';
+queue.forEach((track,i)=>{
+const li=make('li','',i===current?'current':'');
+const name=make('span',(i+1)+'. '+track.name);
+name.onclick=()=>loadSong(i);
+li.append(name);
+[['↑',()=>move(i,-1)],['↓',()=>move(i,1)],['×',()=>removeSong(i)]].forEach(([t,fn])=>{const b=make('button',t);b.onclick=fn;li.append(b)});
+$('songList').append(li);
+});
+}
+function move(i,step){
+const j=i+step;
+if(j<0||j>=queue.length)return;
+const playing=queue[current];
+[queue[i],queue[j]]=[queue[j],queue[i]];
+current=queue.indexOf(playing);
+renderQueue();
+}
+function removeSong(i){
+const [gone]=queue.splice(i,1);
+if(i===current){
+audio.pause();audio.removeAttribute('src');audio.load();
+current=-1;resetTimes();
+$('songTitle').textContent='Pick a song from the queue';
+}else if(i<current)current--;
+if(gone.src.startsWith('blob:'))URL.revokeObjectURL(gone.src);
+renderQueue();
+}
+$('songFiles').onchange=e=>{
+const files=[...e.target.files].filter(f=>f.type.startsWith('audio/'));
+files.forEach(f=>queue.push({name:f.name.replace(/\.[^.]+$/,''),src:URL.createObjectURL(f)}));
+renderQueue();
+if(files.length)showNotice(files.length+' song(s) added to queue');
+e.target.value='';
+};
+loadSong(0,false);
 
 /* TIMER */
-
 let tick;
-
-const paint=s=>$('time').textContent=
-Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
-
+const paint=s=>$('time').textContent=fmt(s);
 $('go').onclick=()=>{
-
 clearInterval(tick);
-
 const end=Date.now()+600000;
-
 paint(600);
-
 tick=setInterval(()=>{
-
 const s=Math.max(0,Math.ceil((end-Date.now())/1000));
-
 paint(s);
-
-if(!s){
-
-clearInterval(tick);
-
-showNotice('10 minutes done. Well done, Umer.');
-
-}
-
+if(!s){clearInterval(tick);showNotice('10 minutes done. Well done, Umer.')}
 },500);
-
 };
-
-$('reset').onclick=()=>{
-
-clearInterval(tick);
-paint(600);
-
-};
-
+$('reset').onclick=()=>{clearInterval(tick);paint(600)};
 
 /* RAINY WINDOW */
-
-const canvas=$('view');
-const ctx=canvas.getContext('2d');
-
-let W=0,H=0,rain=[];
-
+const canvas=$('view'),ctx=canvas.getContext('2d');
+let W=0,H=0,rain=[],houses=[];
 const rnd=(a,b)=>a+Math.random()*(b-a);
-
-let houses=[];
-
-function resize(){
-
-const d=Math.min(window.devicePixelRatio||1,2);
-
-W=canvas.clientWidth;
-H=canvas.clientHeight;
-
+new ResizeObserver(()=>{
+const d=Math.min(devicePixelRatio||1,2);
+W=canvas.clientWidth;H=canvas.clientHeight;
 if(!W||!H)return;
-
-canvas.width=W*d;
-canvas.height=H*d;
-
+canvas.width=W*d;canvas.height=H*d;
 ctx.setTransform(d,0,0,d,0,0);
-
 houses=[];
+for(let x=0;x<W;x+=48)houses.push({x,h:rnd(H*.15,H*.35)});
+rain=Array.from({length:220},()=>({x:rnd(0,W),y:rnd(0,H),s:rnd(5,16)}));
+}).observe(canvas);
 
-for(let x=0;x<W;x+=48){
-
-houses.push({
-x,
-h:rnd(H*.15,H*.35)
-});
-
-}
-
-rain=Array.from({length:220},()=>({
-x:rnd(0,W),
-y:rnd(0,H),
-s:rnd(5,16)
-}));
-
-}
-
-new ResizeObserver(resize).observe(canvas);
-
-function draw(){
-
-requestAnimationFrame(draw);
-
+(function drawRain(){
+requestAnimationFrame(drawRain);
 if(!W||home.classList.contains('hidden'))return;
-
 const sky=ctx.createLinearGradient(0,0,0,H);
-
-[
-[0,'#100b27'],
-[.3,'#392044'],
-[.55,'#a34d52'],
-[.72,'#dc795c'],
-[1,'#100c20']
-].forEach(([p,c])=>sky.addColorStop(p,c));
-
-ctx.fillStyle=sky;
-ctx.fillRect(0,0,W,H);
-
-
-/* DISTANT BUILDINGS */
-
-houses.forEach((b,i)=>{
-
-ctx.fillStyle='#21130f';
-ctx.fillRect(b.x,H-b.h,42,b.h);
-
-ctx.fillStyle='rgba(255,190,119,.7)';
-
-for(let y=H-b.h+12;y<H-10;y+=22){
-
-ctx.fillRect(b.x+8+(i%3)*9,y,4,7);
-
-}
-
+[[0,'#100b27'],[.3,'#392044'],[.55,'#a34d52'],[.72,'#dc795c'],[1,'#100c20']].forEach(([p,c])=>sky.addColorStop(p,c));
+ctx.fillStyle=sky;ctx.fillRect(0,0,W,H);
+houses.forEach((h,i)=>{
+ctx.fillStyle='#21130f';ctx.fillRect(h.x,H-h.h,42,h.h);
+ctx.fillStyle='#ffbe77b3';
+for(let y=H-h.h+12;y<H-10;y+=22)ctx.fillRect(h.x+8+(i%3)*9,y,4,7);
 });
-
-
-/* RAIN */
-
-ctx.strokeStyle='rgba(220,225,255,.3)';
-ctx.lineWidth=1;
-
+ctx.strokeStyle='#dce1ff4d';
 ctx.beginPath();
-
 for(const r of rain){
-
-ctx.moveTo(r.x,r.y);
-ctx.lineTo(r.x-2,r.y+r.s*1.6);
-
-r.y+=r.s;
-r.x-=r.s*.12;
-
-if(r.y>H){
-
-r.y=-20;
-r.x=rnd(0,W);
-
+ctx.moveTo(r.x,r.y);ctx.lineTo(r.x-2,r.y+r.s*1.6);
+r.y+=r.s;r.x-=r.s*.12;
+if(r.y>H){r.y=-20;r.x=rnd(0,W)}
 }
-
-}
-
 ctx.stroke();
-
-}
-
-draw();
-
+})();
 </script>
-
 </body>
 </html>
