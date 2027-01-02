@@ -8,32 +8,42 @@
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@1,500&family=Noto+Nastaliq+Urdu:wght@600&display=swap" rel="stylesheet">
 
 <style>
+:root{
+--orange:#e8793f;
+--bright:#ffad70;
+--gold:#ffd0a0;
+--text:#fff0e5;
+}
+
 *{box-sizing:border-box;margin:0;padding:0}
 
 html,body{
 height:100%;
-background:#050505;
-color:#efe6ff;
+background:#080604;
+color:var(--text);
 font-family:'Cormorant Garamond',Georgia,serif;
-overflow:hidden
+overflow:hidden;
+}
+
+.screen,#panel{
+position:fixed;
+inset:0;
+padding:calc(20px + env(safe-area-inset-top)) 18px calc(20px + env(safe-area-inset-bottom));
+background:radial-gradient(ellipse at 50% 35%,#29150c,#100906 48%,#050403 85%);
 }
 
 .screen{
-position:fixed;
-inset:0;
 display:flex;
 flex-direction:column;
 align-items:center;
 gap:14px;
-padding:calc(18px + env(safe-area-inset-top)) 18px calc(18px + env(safe-area-inset-bottom));
-background:radial-gradient(ellipse at 50% 35%,#1c0b2e,#050505 70%);
-transition:opacity .8s
+transition:opacity .8s;
 }
 
 .hidden{
 opacity:0;
 visibility:hidden;
-pointer-events:none
+pointer-events:none;
 }
 
 .window{
@@ -42,101 +52,228 @@ flex:1;
 min-height:0;
 width:100%;
 max-width:460px;
-border:12px solid #140d18;
+border:12px solid #180e09;
 border-radius:180px 180px 8px 8px;
 overflow:hidden;
-box-shadow:
-0 0 0 2px #2c1d36,
-0 0 60px rgba(255,120,70,.22),
-0 0 110px rgba(133,0,255,.25)
+box-shadow:0 0 0 2px #492516,0 0 45px rgba(255,120,60,.22);
 }
 
-canvas{
-display:block;
-width:100%;
-height:100%
-}
+canvas{display:block;width:100%;height:100%}
 
 .window::before,.window::after{
 content:"";
 position:absolute;
-background:#140d18;
-box-shadow:0 0 8px #000;
-z-index:3
+background:#180e09;
+z-index:3;
 }
 
 .window::before{
-left:50%;
-top:0;
-bottom:0;
-width:7px;
-margin-left:-3.5px
+left:50%;top:0;bottom:0;
+width:7px;margin-left:-3.5px;
 }
 
 .window::after{
-top:46%;
-left:0;
-right:0;
-height:7px
+top:46%;left:0;right:0;height:7px;
 }
 
-#quote{
-height:118px;
+#quote,#nextQuote{
 width:100%;
-max-width:460px;
+max-width:440px;
+min-height:115px;
 display:flex;
 align-items:center;
 justify-content:center;
 text-align:center;
-font-size:1.18rem;
+font-size:1.22rem;
 font-style:italic;
-line-height:1.35;
+line-height:1.45;
 transition:opacity 1s;
-text-shadow:0 0 18px rgba(133,0,255,.7)
+color:#ffeadb;
+text-shadow:0 0 15px rgba(255,145,80,.3);
 }
 
 button{
 cursor:pointer;
-color:#fff;
-border:1px solid #c77aff;
-border-radius:40px;
-background:linear-gradient(135deg,#3a0a6b,#8500ff);
-box-shadow:0 0 24px rgba(133,0,255,.55);
-font-family:'Noto Nastaliq Urdu',serif
+color:#fff4eb;
+border:1px solid rgba(232,121,63,.65);
+border-radius:20px;
+background:linear-gradient(135deg,#6e3018,#35170d 65%,#170b07);
+box-shadow:0 0 14px rgba(232,121,63,.2);
+font:italic 500 1.2rem 'Cormorant Garamond',Georgia,serif;
+min-height:46px;
+padding:8px 18px;
+transition:transform .2s;
 }
 
+button:active{transform:scale(.96)}
+
 #enter{
-font-size:1.15rem;
-line-height:2.3;
-padding:2px 30px 8px
+font:600 1.15rem/2.3 'Noto Nastaliq Urdu',serif;
+border-radius:40px;
+padding:2px 30px 8px;
+background:linear-gradient(135deg,#7b3518,#d76b32);
+border-color:#ffb078;
+box-shadow:0 0 24px rgba(232,121,63,.4);
 }
 
 #next{
-justify-content:center;
-text-align:center;
-gap:28px
+overflow-y:auto;
+scrollbar-width:thin;
+scrollbar-color:#b85c2b transparent;
+}
+
+.top{
+width:100%;
+max-width:540px;
+display:flex;
+align-items:flex-start;
+gap:12px;
+}
+
+.menu{
+flex:1;
+display:flex;
+flex-direction:column;
+gap:16px;
+}
+
+.menu button{
+min-height:64px;
+text-align:left;
+font-size:1.35rem;
+border:1px solid rgba(255,173,112,.45);
+background:linear-gradient(135deg,rgba(115,49,22,.55),rgba(24,12,8,.95));
+box-shadow:0 0 18px rgba(232,121,63,.16);
 }
 
 #back{
-font-family:'Cormorant Garamond',Georgia,serif;
-font-size:1.2rem;
-padding:10px 30px
+width:76px;
+min-height:64px;
+padding:6px;
+font-size:1rem;
 }
 
+h1{
+font-size:2.4rem;
+font-weight:500;
+font-style:italic;
+text-align:center;
+margin-top:14px;
+color:#ffd0a0;
+text-shadow:0 0 5px rgba(255,190,135,.7),0 0 15px rgba(232,121,63,.65),0 0 32px rgba(232,121,63,.35);
+}
+
+.sub{
+color:#e9a477;
+font-style:italic;
+font-size:1.1rem;
+}
+
+.credit{
+width:100%;
+max-width:420px;
+margin-top:auto;
+padding:15px 18px;
+text-align:center;
+font-style:italic;
+font-size:1.1rem;
+line-height:1.5;
+color:#ffbd91;
+border:1px solid rgba(232,121,63,.55);
+border-radius:15px;
+background:linear-gradient(135deg,rgba(83,37,19,.45),rgba(20,10,6,.9));
+box-shadow:0 0 18px rgba(232,121,63,.15),inset 0 0 20px rgba(232,121,63,.06);
+}
+
+#panel{
+z-index:5;
+overflow-y:auto;
+text-align:center;
+background:radial-gradient(ellipse at 50% 30%,#32180d,#100906 65%,#050403);
+}
+
+#panel[hidden],.view[hidden]{display:none}
+
+.wrap{
+max-width:440px;
+margin:0 auto;
+display:flex;
+flex-direction:column;
+gap:16px;
+}
+
+.row{
+display:flex;
+gap:12px;
+justify-content:center;
+align-items:center;
+}
+
+.grid{
+display:grid;
+grid-template-columns:repeat(7,1fr);
+gap:6px;
+}
+
+.grid button{
+min-height:0;
+padding:0;
+aspect-ratio:1;
+border-radius:10px;
+font-size:1rem;
+}
+
+.grid .s{background:#a64d23}
+.grid .d{background:#822b24}
+.grid .r{background:#365b5e}
+.grid .today{border:2px solid #ffd0a0}
+.grid button:disabled{opacity:.3}
+
+#time{
+font-size:5rem;
+color:#ffb078;
+text-shadow:0 0 25px rgba(232,121,63,.5);
+}
+
+audio#player{
+width:100%;
+accent-color:var(--orange);
+}
+
+#notice{
+position:fixed;
+left:50%;
+bottom:90px;
+transform:translateX(-50%);
+width:max-content;
+max-width:85%;
+padding:12px 20px;
+border:1px solid var(--bright);
+border-radius:25px;
+background:#25130b;
+color:#ffe5d0;
+box-shadow:0 0 16px rgba(232,121,63,.28);
+opacity:0;
+transition:opacity .3s;
+z-index:10;
+pointer-events:none;
+}
+
+#notice.show{opacity:1}
 </style>
 </head>
 
 <body>
 
-<!-- HOME SCREEN -->
+<!-- FIRST SCREEN -->
 
 <main class="screen" id="home">
 
 <div class="window">
-<canvas id="view" aria-label="Realistic rainy sunset through a window"></canvas>
+<canvas id="view" aria-label="Rainy sunset through a window"></canvas>
 </div>
 
-<p id="quote" aria-live="polite"></p>
+<p id="quote"></p>
 
 <button id="enter" lang="ur" dir="rtl">
 حق و باطل میں فرق کرنے والا
@@ -145,20 +282,104 @@ padding:10px 30px
 </main>
 
 
-<!-- NEXT SCREEN -->
+<!-- WELCOME SCREEN -->
 
 <section class="screen hidden" id="next">
 
+<div class="top">
+
+<div class="menu">
+
+<button data-view="streak">streak calendar 📅</button>
+
+<button data-view="songs">songs and motivation</button>
+
+<button data-view="urge">urge distraction</button>
+
+</div>
+
+<button id="back">back to<br>window</button>
+
+</div>
+
 <h1>Welcome, Umer.</h1>
 
-<p>Your comeback starts here.</p>
+<p class="sub">Your comeback starts here.</p>
 
-<button id="back">
-Back to the window
-</button>
+<p id="nextQuote"></p>
+
+<footer class="credit">
+credit Umer farooq who want to change<br>
+his life
+</footer>
 
 </section>
 
+
+<!-- FEATURE PANEL -->
+
+<div id="panel" hidden>
+
+<div class="wrap">
+
+<button id="close">Back to menu</button>
+
+<!-- CALENDAR -->
+
+<div class="view wrap" id="v-streak">
+
+<h2 id="count"></h2>
+
+<div class="row">
+<button id="prev">‹</button>
+<b id="month"></b>
+<button id="fwd">›</button>
+</div>
+
+<div class="grid" id="grid"></div>
+
+<p>Tap a day: orange = successful, red = difficult, blue = rest.</p>
+
+</div>
+
+
+<!-- SONGS -->
+
+<div class="view wrap" id="v-songs">
+
+<h2>Songs</h2>
+
+<input type="file" id="files" accept="audio/*" multiple>
+
+<div class="wrap" id="list"></div>
+
+<audio id="player" controls></audio>
+
+</div>
+
+
+<!-- URGE DISTRACTION -->
+
+<div class="view wrap" id="v-urge">
+
+<h2>Wait 10 minutes</h2>
+
+<p>Stand up, drink some water, and move away from the trigger.</p>
+
+<div id="time">10:00</div>
+
+<button id="go">Start timer</button>
+
+<button id="reset">Reset</button>
+
+</div>
+
+</div>
+
+</div>
+
+
+<div id="notice"></div>
 
 <!-- RAIN AUDIO -->
 
@@ -167,673 +388,427 @@ Back to the window
 
 <script>
 
-/* =================================
-   ELEMENTS
-================================= */
+const $=id=>document.getElementById(id);
 
-const $ = id => document.getElementById(id);
-
-const quote = $('quote');
-const home = $('home');
-const next = $('next');
-const audio = $('rain');
+const home=$('home');
+const next=$('next');
+const audio=$('rain');
 
 
-/* =================================
-   QUOTES
-================================= */
+/* MOTIVATION QUOTES */
 
-const lines = [
-
+const lines=[
 "Do not give up; the beginning is always the hardest.",
-
 "When you feel like stopping, think about why you started.",
-
-"Can you feel it, Umer?<br>Your shining moment is already on its way.",
-
+"Can you feel it, Umer? Your shining moment is already on its way.",
 "You are strong. You are beautiful. You are loved. You are special. You are not weak. You are not defective. You are not weird. You are not a lost cause.",
-
 "Keep getting up, keep working, keep fighting for what you want, Umer.",
-
 "Everything will be okay.",
-
 "Don't give up. One day you'll look back and be glad you didn't.",
-
-"Will it be easy? Nope.<br>Worth it? Absolutely.",
-
+"Will it be easy? Nope. Worth it? Absolutely.",
 "One day, you'll be at the place you always wanted to be."
-
 ];
 
-let bag = [];
-let last = '';
+let line=Math.floor(Math.random()*lines.length);
 
 function showLine(){
 
-if(!bag.length)
-bag = [...lines].sort(()=>Math.random()-.5);
+line=(line+1)%lines.length;
 
-if(bag[bag.length-1] === last)
-bag.unshift(bag.pop());
-
-last = bag.pop();
-
-quote.style.opacity = 0;
-
-setTimeout(()=>{
-quote.innerHTML = last;
-quote.style.opacity = 1;
-},900);
+$('quote').textContent=$('nextQuote').textContent=lines[line];
 
 }
 
 showLine();
-
 setInterval(showLine,7000);
 
 
-/* =================================
-   RAIN SOUND SYSTEM
-================================= */
+/* NOTIFICATIONS */
 
-let wantRain = true;
+let noticeTimer;
+
+function showNotice(m){
+
+$('notice').textContent=m;
+$('notice').classList.add('show');
+
+clearTimeout(noticeTimer);
+
+noticeTimer=setTimeout(
+()=>$('notice').classList.remove('show'),
+2000
+);
+
+}
+
+
+/* RAIN SOUND AND SCREENS */
 
 function playRain(){
 
-if(!wantRain || !home.classList.contains('hidden') === false)
-return;
-
-audio.play().catch(()=>{
-// Autoplay may be blocked by browser.
-// First user interaction will retry.
-});
+if(!home.classList.contains('hidden')){
+audio.play().catch(()=>{});
+}
 
 }
 
-function stopRain(){
+// Browsers may block automatic audio until the first user interaction.
+playRain();
+
+home.onpointerdown=e=>{
+if(e.target.id!=='enter')playRain();
+};
+
+$('enter').onclick=()=>{
 
 audio.pause();
-audio.currentTime = 0;
-
-}
-
-
-// Try autoplay when page opens.
-
-playRain();
-
-
-// Fallback for browser autoplay restrictions.
-
-document.addEventListener('pointerdown',()=>{
-
-if(wantRain && !home.classList.contains('hidden')){
-playRain();
-}
-
-},{once:true});
-
-
-// ENTER BUTTON: stop sound and open next screen.
-
-$('enter').onclick = (e)=>{
-
-e.stopPropagation();
-
-wantRain = false;
-
-stopRain();
+audio.currentTime=0;
 
 home.classList.add('hidden');
 next.classList.remove('hidden');
 
 };
 
-
-// BACK BUTTON: return and restart sound.
-
-$('back').onclick = ()=>{
+$('back').onclick=()=>{
 
 next.classList.add('hidden');
 home.classList.remove('hidden');
-
-wantRain = true;
 
 playRain();
 
 };
 
 
-/* =================================
-   RAINY WINDOW ENGINE
-================================= */
+/* FEATURE NAVIGATION */
 
-const canvas = $('view');
-const ctx = canvas.getContext('2d');
+document.querySelectorAll('[data-view]').forEach(b=>{
 
-const scene = document.createElement('canvas');
-const s = scene.getContext('2d');
+b.onclick=()=>{
 
-let W = 0;
-let H = 0;
-let D = 1;
-
-let rain = [];
-let drops = [];
-let buildings = [];
-let lights = [];
-
-
-/* RANDOM */
-
-const rnd = (a,b) => a + Math.random()*(b-a);
-
-
-/* =================================
-   BUILDINGS
-================================= */
-
-function createBuildings(){
-
-buildings = [];
-lights = [];
-
-let x = -10;
-
-while(x < W+20){
-
-const bw = rnd(25,65);
-const bh = rnd(H*.12,H*.35);
-
-buildings.push({
-x,
-w:bw,
-h:bh,
-shade:Math.random()
+document.querySelectorAll('.view').forEach(v=>{
+v.hidden=v.id!=='v-'+b.dataset.view;
 });
 
-for(let wx=x+7;wx<x+bw-4;wx+=10){
+$('panel').hidden=false;
+$('panel').scrollTop=0;
 
-for(let wy=H-bh+12;wy<H-20;wy+=15){
-
-if(Math.random()>.55){
-
-lights.push({
-x:wx,
-y:wy,
-a:rnd(.25,.8),
-size:rnd(1,2)
-});
-
-}
-
-}
-
-}
-
-x += bw+rnd(3,10);
-
-}
-
-}
-
-
-/* =================================
-   OUTSIDE SCENERY
-================================= */
-
-function drawScene(){
-
-s.clearRect(0,0,W,H);
-
-
-/* SKY */
-
-const sky = s.createLinearGradient(0,0,0,H);
-
-sky.addColorStop(0,'#100b27');
-sky.addColorStop(.30,'#392044');
-sky.addColorStop(.52,'#a34d52');
-sky.addColorStop(.70,'#dc795c');
-sky.addColorStop(1,'#100c20');
-
-s.fillStyle = sky;
-s.fillRect(0,0,W,H);
-
-
-/* SUNSET GLOW */
-
-const glow = s.createRadialGradient(
-W*.73,H*.48,2,
-W*.73,H*.48,W*.7
-);
-
-glow.addColorStop(0,'rgba(255,155,105,.48)');
-glow.addColorStop(.35,'rgba(198,83,108,.18)');
-glow.addColorStop(1,'rgba(0,0,0,0)');
-
-s.fillStyle = glow;
-s.fillRect(0,0,W,H);
-
-
-/* CLOUDS */
-
-for(let i=0;i<15;i++){
-
-const x = rnd(-20,W);
-const y = rnd(H*.15,H*.55);
-
-s.fillStyle = `rgba(24,12,37,${rnd(.10,.25)})`;
-
-s.beginPath();
-
-s.ellipse(
-x,y,
-rnd(25,75),
-rnd(5,15),
-0,0,Math.PI*2
-);
-
-s.fill();
-
-}
-
-
-/* DISTANT HORIZON */
-
-s.fillStyle = '#21172b';
-
-s.beginPath();
-
-s.moveTo(0,H*.67);
-
-for(let x=0;x<=W;x+=20){
-
-s.lineTo(
-x,
-H*.65+Math.sin(x*.025)*8
-);
-
-}
-
-s.lineTo(W,H);
-s.lineTo(0,H);
-s.closePath();
-s.fill();
-
-
-/* BUILDINGS */
-
-for(const b of buildings){
-
-const y = H-b.h;
-
-const shade = 25+Math.floor(b.shade*15);
-
-s.fillStyle = `rgb(${shade},${shade-7},${shade+15})`;
-
-s.fillRect(b.x,y,b.w,b.h);
-
-s.fillStyle = 'rgba(10,8,20,.8)';
-s.fillRect(b.x-2,y,b.w+4,3);
-
-}
-
-
-/* WINDOWS */
-
-for(const l of lights){
-
-s.fillStyle = `rgba(255,190,119,${l.a})`;
-
-s.fillRect(
-l.x,
-l.y,
-l.size*2,
-l.size*3
-);
-
-}
-
-
-/* TREES */
-
-function tree(x,y,scale){
-
-s.save();
-
-s.translate(x,y);
-s.scale(scale,scale);
-
-s.fillStyle = '#100d1c';
-
-s.fillRect(-3,-100,7,100);
-
-for(let i=0;i<9;i++){
-
-const a = rnd(0,Math.PI*2);
-const r = rnd(15,60);
-
-s.beginPath();
-
-s.ellipse(
-Math.cos(a)*r,
--Math.abs(Math.sin(a)*r)-65,
-rnd(12,25),
-rnd(12,28),
-0,0,Math.PI*2
-);
-
-s.fillStyle = '#151023';
-s.fill();
-
-}
-
-s.restore();
-
-}
-
-tree(W*.08,H*.91,1);
-tree(W*.92,H*.94,.9);
-
-
-/* WET GROUND */
-
-const ground = s.createLinearGradient(0,H*.78,0,H);
-
-ground.addColorStop(0,'#211323');
-ground.addColorStop(1,'#080812');
-
-s.fillStyle = ground;
-s.fillRect(0,H*.78,W,H*.22);
-
-
-/* STREET REFLECTION */
-
-const reflection = s.createLinearGradient(0,H*.75,0,H);
-
-reflection.addColorStop(0,'rgba(238,110,98,.13)');
-reflection.addColorStop(.5,'rgba(166,72,123,.12)');
-reflection.addColorStop(1,'rgba(30,12,49,.4)');
-
-s.fillStyle = reflection;
-s.fillRect(0,H*.75,W,H*.25);
-
-
-/* STREETLIGHT */
-
-s.fillStyle = '#19101e';
-
-s.fillRect(W*.78,H*.48,3,H*.38);
-
-const lamp = s.createRadialGradient(
-W*.78,H*.48,1,
-W*.78,H*.48,40
-);
-
-lamp.addColorStop(0,'rgba(255,213,160,.9)');
-lamp.addColorStop(.3,'rgba(255,155,105,.25)');
-lamp.addColorStop(1,'rgba(255,155,105,0)');
-
-s.fillStyle = lamp;
-
-s.fillRect(
-W*.78-40,
-H*.48-40,
-80,80
-);
-
-s.fillStyle = '#ffe0b0';
-
-s.beginPath();
-s.arc(W*.78,H*.48,3,0,Math.PI*2);
-s.fill();
-
-
-/* VIGNETTE */
-
-const vignette = s.createRadialGradient(
-W*.5,H*.5,H*.15,
-W*.5,H*.5,H*.85
-);
-
-vignette.addColorStop(0,'rgba(0,0,0,0)');
-vignette.addColorStop(1,'rgba(0,0,0,.48)');
-
-s.fillStyle = vignette;
-s.fillRect(0,0,W,H);
-
-}
-
-
-/* =================================
-   RAIN PARTICLES
-================================= */
-
-function createRain(){
-
-rain = Array.from({length:260},()=>{
-
-const z = Math.random();
-
-return {
-
-x:rnd(0,W),
-y:rnd(0,H),
-
-length:5+z*25,
-speed:4+z*13,
-width:.3+z*.8,
-alpha:.08+z*.24
+if(b.dataset.view==='streak')calendar();
 
 };
 
 });
 
+$('close').onclick=()=>$('panel').hidden=true;
 
-/* GLASS DROPS */
 
-drops = Array.from({length:100},()=>({
+/* STORAGE */
 
-x:rnd(0,W),
-y:rnd(0,H),
-r:rnd(1,4),
-speed:rnd(.15,.8),
-phase:rnd(0,Math.PI*2)
+const load=(k,d)=>{
 
-}));
+try{
+return JSON.parse(localStorage.getItem(k))||d;
+}catch{
+return d;
+}
+
+};
+
+const store=(k,v)=>{
+
+try{
+localStorage.setItem(k,JSON.stringify(v));
+return true;
+}catch{
+showNotice('Could not save');
+return false;
+}
+
+};
+
+const make=(tag,text,cls)=>{
+
+const e=document.createElement(tag);
+e.textContent=text;
+
+if(cls)e.className=cls;
+
+return e;
+
+};
+
+
+/* STREAK CALENDAR */
+
+const days=load('days',{});
+
+const key=d=>d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();
+
+const shown=new Date();
+shown.setDate(1);
+
+function calendar(){
+
+const y=shown.getFullYear();
+const m=shown.getMonth();
+const now=new Date();
+const g=$('grid');
+
+$('month').textContent=shown.toLocaleDateString('en',{
+month:'long',
+year:'numeric'
+});
+
+g.replaceChildren(...[...'SMTWTFS'].map(x=>make('b',x)));
+
+for(let i=0;i<shown.getDay();i++){
+g.append(make('span',''));
+}
+
+const total=new Date(y,m+1,0).getDate();
+
+for(let n=1;n<=total;n++){
+
+const date=new Date(y,m,n);
+const k=key(date);
+
+const b=make('button',n,(days[k]||'')+(k===key(now)?' today':''));
+
+b.disabled=date>now;
+
+b.onclick=()=>{
+
+const order=['','s','d','r'];
+
+const v=order[(order.indexOf(days[k]||'')+1)%4];
+
+if(v)days[k]=v;
+else delete days[k];
+
+store('days',days);
+calendar();
+
+};
+
+g.append(b);
 
 }
 
+let c=0;
+const d=new Date();
 
-/* =================================
-   RESIZE
-================================= */
+if(!days[key(d)])d.setDate(d.getDate()-1);
+
+while(days[key(d)]==='s'||days[key(d)]==='r'){
+
+if(days[key(d)]==='s')c++;
+
+d.setDate(d.getDate()-1);
+
+}
+
+$('count').textContent=c+' day streak';
+
+}
+
+$('prev').onclick=()=>{
+shown.setMonth(shown.getMonth()-1);
+calendar();
+};
+
+$('fwd').onclick=()=>{
+shown.setMonth(shown.getMonth()+1);
+calendar();
+};
+
+
+/* SONGS */
+
+const SONGS=[];
+
+const player=$('player');
+
+function addSong(name,src){
+
+const b=make('button',name);
+
+b.onclick=()=>{
+
+player.src=src;
+
+player.play().catch(()=>{
+showNotice('This song could not play');
+});
+
+};
+
+$('list').append(b);
+
+}
+
+SONGS.forEach(n=>addSong(n,encodeURI(n)));
+
+$('files').onchange=e=>{
+
+[...e.target.files].forEach(f=>{
+addSong(f.name,URL.createObjectURL(f));
+});
+
+};
+
+
+/* TIMER */
+
+let tick;
+
+const paint=s=>$('time').textContent=
+Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
+
+$('go').onclick=()=>{
+
+clearInterval(tick);
+
+const end=Date.now()+600000;
+
+paint(600);
+
+tick=setInterval(()=>{
+
+const s=Math.max(0,Math.ceil((end-Date.now())/1000));
+
+paint(s);
+
+if(!s){
+
+clearInterval(tick);
+
+showNotice('10 minutes done. Well done, Umer.');
+
+}
+
+},500);
+
+};
+
+$('reset').onclick=()=>{
+
+clearInterval(tick);
+paint(600);
+
+};
+
+
+/* RAINY WINDOW */
+
+const canvas=$('view');
+const ctx=canvas.getContext('2d');
+
+let W=0,H=0,rain=[];
+
+const rnd=(a,b)=>a+Math.random()*(b-a);
+
+let houses=[];
 
 function resize(){
 
-D = Math.min(window.devicePixelRatio||1,2);
+const d=Math.min(window.devicePixelRatio||1,2);
 
-W = canvas.clientWidth;
-H = canvas.clientHeight;
+W=canvas.clientWidth;
+H=canvas.clientHeight;
 
 if(!W||!H)return;
 
-canvas.width = W*D;
-canvas.height = H*D;
+canvas.width=W*d;
+canvas.height=H*d;
 
-scene.width = W*D;
-scene.height = H*D;
+ctx.setTransform(d,0,0,d,0,0);
 
-ctx.setTransform(D,0,0,D,0,0);
-s.setTransform(D,0,0,D,0,0);
+houses=[];
 
-createBuildings();
-drawScene();
-createRain();
+for(let x=0;x<W;x+=48){
+
+houses.push({
+x,
+h:rnd(H*.15,H*.35)
+});
+
+}
+
+rain=Array.from({length:220},()=>({
+x:rnd(0,W),
+y:rnd(0,H),
+s:rnd(5,16)
+}));
 
 }
 
 new ResizeObserver(resize).observe(canvas);
 
-
-/* =================================
-   ANIMATION LOOP
-================================= */
-
 function draw(){
 
-if(!W||!H){
-
 requestAnimationFrame(draw);
-return;
 
-}
+if(!W||home.classList.contains('hidden'))return;
 
-ctx.clearRect(0,0,W,H);
+const sky=ctx.createLinearGradient(0,0,0,H);
 
+[
+[0,'#100b27'],
+[.3,'#392044'],
+[.55,'#a34d52'],
+[.72,'#dc795c'],
+[1,'#100c20']
+].forEach(([p,c])=>sky.addColorStop(p,c));
 
-/* BACKGROUND */
-
-ctx.drawImage(scene,0,0,W,H);
-
-
-/* FALLING RAIN */
-
-for(const r of rain){
-
-ctx.strokeStyle = `rgba(220,225,255,${r.alpha})`;
-ctx.lineWidth = r.width;
-
-ctx.beginPath();
-
-ctx.moveTo(r.x,r.y);
-
-ctx.lineTo(
-r.x-r.length*.12,
-r.y+r.length
-);
-
-ctx.stroke();
-
-r.y += r.speed;
-r.x -= r.speed*.12;
-
-if(r.y>H){
-
-r.y = -r.length;
-r.x = rnd(0,W);
-
-}
-
-}
-
-
-/* WATER DROPS ON GLASS */
-
-for(const p of drops){
-
-p.phase += .02;
-
-if(Math.random()<.0015){
-
-p.speed = rnd(.5,1.5);
-
-}
-
-if(p.speed>.15){
-
-p.y += p.speed;
-
-if(p.y>H){
-
-p.y = -10;
-p.x = rnd(0,W);
-p.speed = rnd(.1,.4);
-
-}
-
-}
-
-
-/* DROPLET */
-
-ctx.save();
-
-ctx.beginPath();
-
-ctx.ellipse(
-p.x,
-p.y,
-p.r,
-p.r*1.5,
-0,0,Math.PI*2
-);
-
-ctx.clip();
-
-ctx.globalAlpha = .25;
-
-ctx.drawImage(scene,0,0,W,H);
-
-ctx.restore();
-
-
-/* HIGHLIGHT */
-
-ctx.beginPath();
-
-ctx.arc(
-p.x-p.r*.25,
-p.y-p.r*.35,
-p.r*.35,
-0,Math.PI*2
-);
-
-ctx.fillStyle = 'rgba(255,255,255,.65)';
-ctx.fill();
-
-
-/* GLASS EDGE */
-
-ctx.beginPath();
-
-ctx.ellipse(
-p.x,p.y,
-p.r,p.r*1.5,
-0,0,Math.PI*2
-);
-
-ctx.strokeStyle = 'rgba(225,220,255,.35)';
-ctx.lineWidth = .7;
-
-ctx.stroke();
-
-}
-
-
-/* GLASS ATMOSPHERE */
-
-const shade = ctx.createLinearGradient(0,0,W,H);
-
-shade.addColorStop(0,'rgba(20,10,35,.08)');
-shade.addColorStop(.5,'rgba(0,0,0,.02)');
-shade.addColorStop(1,'rgba(15,5,25,.18)');
-
-ctx.fillStyle = shade;
+ctx.fillStyle=sky;
 ctx.fillRect(0,0,W,H);
 
 
-requestAnimationFrame(draw);
+/* DISTANT BUILDINGS */
+
+houses.forEach((b,i)=>{
+
+ctx.fillStyle='#21130f';
+ctx.fillRect(b.x,H-b.h,42,b.h);
+
+ctx.fillStyle='rgba(255,190,119,.7)';
+
+for(let y=H-b.h+12;y<H-10;y+=22){
+
+ctx.fillRect(b.x+8+(i%3)*9,y,4,7);
 
 }
 
+});
 
-/* =================================
-   START ENGINE
-================================= */
 
-resize();
+/* RAIN */
+
+ctx.strokeStyle='rgba(220,225,255,.3)';
+ctx.lineWidth=1;
+
+ctx.beginPath();
+
+for(const r of rain){
+
+ctx.moveTo(r.x,r.y);
+ctx.lineTo(r.x-2,r.y+r.s*1.6);
+
+r.y+=r.s;
+r.x-=r.s*.12;
+
+if(r.y>H){
+
+r.y=-20;
+r.x=rnd(0,W);
+
+}
+
+}
+
+ctx.stroke();
+
+}
+
 draw();
 
 </script>
