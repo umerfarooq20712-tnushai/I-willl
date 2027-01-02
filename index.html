@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>The Last Comeback</title>
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@1,500&family=Noto+Nastaliq+Urdu:wght@600&family=Syne:wght@500;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@1,500&family=Noto+Nastaliq+Urdu:wght@600&family=Aref+Ruqaa:wght@400;700&family=Syne:wght@500;700;800&family=Marcellus&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{height:100%;background:#080604;color:#fff0e5;font-family:'Cormorant Garamond',Georgia,serif;overflow:hidden}
@@ -16,7 +16,9 @@ canvas{display:block;width:100%;height:100%}
 .window::before,.window::after{content:"";position:absolute;background:#180e09;z-index:3}
 .window::before{left:50%;top:0;bottom:0;width:7px;margin-left:-3.5px}
 .window::after{top:46%;left:0;right:0;height:7px}
-#quote,#nextQuote{width:100%;max-width:440px;min-height:115px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:1.22rem;font-style:italic;line-height:1.45;text-shadow:0 0 15px #ff91504d}
+#quote,#nextQuote{width:100%;max-width:440px;min-height:65px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:1.22rem;font-style:italic;line-height:1.45;text-shadow:0 0 15px #ff91504d}
+#arabic{width:100%;max-width:460px;text-align:center;font-family:'Aref Ruqaa',serif;font-size:clamp(1.5rem,5vw,2.25rem);line-height:1.7;color:#ffe5bd;text-shadow:0 0 7px #ffb66b,0 0 18px #ff7a18,0 0 35px #ff7a1866;animation:arabicGlow 3s ease-in-out infinite alternate;padding:0 3px}
+@keyframes arabicGlow{from{text-shadow:0 0 5px #ffb66b,0 0 12px #ff7a18}to{text-shadow:0 0 12px #ffe1b3,0 0 28px #ff7a18,0 0 45px #ff7a1888}}
 button,.add{cursor:pointer;color:#fff4eb;border:1px solid #e8793fa6;border-radius:20px;background:linear-gradient(135deg,#6e3018,#35170d 65%,#170b07);box-shadow:0 0 14px #e8793f33;font:italic 500 1.1rem 'Cormorant Garamond',Georgia,serif;min-height:42px;padding:8px 15px}
 button:active{transform:scale(.96)}
 #enter{font:600 1.15rem/2.3 'Noto Nastaliq Urdu',serif;border-radius:40px;padding:2px 30px 8px;background:linear-gradient(135deg,#7b3518,#d76b32)}
@@ -57,14 +59,47 @@ input[type=range]{width:100%;accent-color:#e8793f;margin-top:12px}
 #songList span{flex:1;min-width:0;overflow-wrap:anywhere;cursor:pointer}
 #songList button{min-height:28px;min-width:28px;padding:3px}
 .music .add{display:block;margin-top:12px}
-#notice{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);width:max-content;max-width:85%;padding:12px 20px;border:1px solid #ffad70;border-radius:25px;background:#25130b;opacity:0;transition:opacity .3s;z-index:10;pointer-events:none}
+#umerButton{display:block;width:100%;margin-top:18px;min-height:62px;border-radius:15px;border:1px solid #ffad70;background:linear-gradient(120deg,#120905,#54230f,#a64b1e,#321309);color:#ffe1bd;font:800 1.25rem 'Syne',sans-serif;letter-spacing:5px;text-shadow:0 0 12px #ff9a55;box-shadow:0 0 12px #e8793f66,0 0 30px #e8793f25;animation:umerGlow 2.5s ease-in-out infinite alternate}
+@keyframes umerGlow{from{box-shadow:0 0 8px #e8793f55,0 0 16px #e8793f22}to{box-shadow:0 0 18px #ff9a55aa,0 0 38px #e8793f55}}
+#notice{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);width:max-content;max-width:85%;padding:12px 20px;border:1px solid #ffad70;border-radius:25px;background:#25130b;opacity:0;transition:opacity .3s;z-index:30;pointer-events:none}
 #notice.show{opacity:1}
+
+/* UMER DUNE GALLERY */
+#gallery{position:fixed;inset:0;z-index:20;display:none;overflow-y:auto;background:radial-gradient(ellipse at 50% 10%,#3b1c0b,#130904 55%,#050302);color:#f0d2a0;padding:calc(18px + env(safe-area-inset-top)) 12px calc(24px + env(safe-area-inset-bottom))}
+#gallery.open{display:block}
+.galleryHead{max-width:850px;margin:0 auto 18px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 4px}
+.galleryHead h2{font:400 2rem Marcellus,Georgia,serif;color:#ffd0a0;text-shadow:0 0 15px #ff7a18}
+#galleryGrid{max-width:850px;margin:auto;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.galleryCard{min-width:0;border:1px solid #6b351b;border-radius:9px;overflow:hidden;background:linear-gradient(145deg,#241108,#0b0603);box-shadow:0 0 15px #ff7a1815;cursor:pointer}
+.galleryCard img{display:block;width:100%;height:190px;object-fit:cover;filter:sepia(.2) brightness(.92);transition:transform .3s}
+.galleryCard:active img{transform:scale(1.03)}
+.galleryCard p{padding:12px 10px 15px;text-align:center;font-size:1.08rem;line-height:1.4;font-style:italic;color:#f5d4a8}
+.galleryCard small{display:block;color:#bd8052;font:600 .65rem Syne,sans-serif;letter-spacing:2px;margin-bottom:7px}
+@media(min-width:650px){#galleryGrid{grid-template-columns:repeat(3,minmax(0,1fr))}.galleryCard img{height:230px}}
+@media(max-width:380px){.galleryCard img{height:145px}.galleryCard p{font-size:1rem}}
+
+/* FULL-SCREEN PHOTO VIEWER */
+#viewer{position:fixed;inset:0;background:linear-gradient(#050302 55%,#2a1004);display:none;flex-direction:column;z-index:25;color:#f0d2a0}
+#viewer.open{display:flex}
+.bar{display:flex;gap:6px;align-items:center;justify-content:center;flex-wrap:wrap;padding:10px}
+#info{flex:1;font-size:.85rem;min-width:100px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#stage{flex:1;min-height:0;position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;touch-action:none;cursor:grab}
+#big{max-width:100%;max-height:100%;object-fit:contain;user-select:none;-webkit-user-drag:none}
+.nav{position:absolute;top:50%;transform:translateY(-50%);font-size:1.6rem;opacity:.8;z-index:2}
+.nav:active{transform:translateY(-50%) scale(.96)}
+#prevPhoto{left:8px}#nextPhoto{right:8px}
+#photoQuote{min-height:75px;max-height:22vh;overflow-y:auto;padding:12px 20px;text-align:center;font-size:1.2rem;font-style:italic;line-height:1.4;color:#f5d4a8;text-shadow:0 0 12px #ff7a1855}
+#strip{display:flex;gap:6px;overflow-x:auto;padding:10px;flex-shrink:0;scrollbar-color:#b9430c transparent}
+#strip img{width:70px;height:48px;object-fit:cover;opacity:.4;cursor:pointer;border:2px solid transparent;border-radius:4px;flex-shrink:0}
+#strip img.on{opacity:1;border-color:#ff7a18}
 </style>
 </head>
 <body>
+
 <main class="screen" id="home">
 <div class="window"><canvas id="view" aria-label="Rainy sunset through a window"></canvas></div>
 <p id="quote"></p>
+<div id="arabic" lang="ar" dir="rtl">أَعُوذُ بِاللَّهِ مِنَ الشَّيْطَانِ الرَّجِيمِ</div>
 <button id="enter" lang="ur" dir="rtl">حق و باطل میں فرق کرنے والا</button>
 </main>
 
@@ -121,6 +156,7 @@ input[type=range]{width:100%;accent-color:#e8793f;margin-top:12px}
 <h3>YOUR QUEUE <small id="queueCount"></small></h3>
 <ol id="songList"></ol>
 <label class="add">+ ADD SONGS TO QUEUE<input type="file" id="songFiles" accept="audio/*" multiple hidden></label>
+<button id="umerButton">♛ UMER ♛</button>
 </div>
 </div>
 
@@ -133,10 +169,39 @@ input[type=range]{width:100%;accent-color:#e8793f;margin-top:12px}
 </div>
 </div></div>
 
+<!-- UMER GALLERY -->
+<section id="gallery" aria-label="UMER motivation gallery">
+<div class="galleryHead">
+<h2>UMER — DUNE GALLERY</h2>
+<button id="galleryClose">✕ Close</button>
+</div>
+<div id="galleryGrid"></div>
+</section>
+
+<!-- PHOTO VIEWER -->
+<div id="viewer">
+<div class="bar">
+<span id="info"></span>
+<button id="out" title="Zoom out">−</button>
+<button id="in" title="Zoom in">+</button>
+<button id="rot" title="Rotate">⟳</button>
+<button id="play">Slideshow</button>
+<button id="full">Fullscreen</button>
+<button id="save">Download</button>
+<button id="closeViewer">Close</button>
+</div>
+<div id="stage">
+<img id="big" alt="">
+<button class="nav" id="prevPhoto" aria-label="Previous">‹</button>
+<button class="nav" id="nextPhoto" aria-label="Next">›</button>
+</div>
+<p id="photoQuote"></p>
+<div id="strip"></div>
+</div>
+
 <div id="notice"></div>
 <audio id="rain" src="brom.mp3" loop preload="auto" autoplay></audio>
 <audio id="musicAudio" preload="metadata"></audio>
-
 <script>
 const $=id=>document.getElementById(id);
 const home=$('home'),next=$('next'),rainAudio=$('rain'),audio=$('musicAudio');
@@ -334,6 +399,139 @@ if(files.length)showNotice(files.length+' song(s) added to queue');
 e.target.value='';
 };
 loadSong(0,false);
+
+/* UMER MOTIVATION GALLERY */
+const motivation=[
+{file:'pics/me1.jpg',quote:"Don't be a slave to your desires; be the master of your discipline."},
+{file:'pics/me2.jpg',quote:"Strength grows in the moments when you think you can't go on, but you keep going anyway."},
+{file:'pics/me3.jpg',quote:"The journey to self-control begins with a single choice."},
+{file:'pics/me4.jpg',quote:"You're not giving up pleasure; you're reclaiming your life."},
+{file:'pics/me5.jpg',quote:"Success is not the absence of urges; it's the triumph over them."},
+{file:'pics/me6.jpg',quote:"The power to change is within you."},
+{file:'pics/me7.jpg',quote:"Your future self will thank you for the discipline you show today."},
+{file:'pics/me8.jpg',quote:"Embrace the discomfort of discipline, for it leads to the joy of self-mastery."},
+{file:'pics/me9.jpg',quote:"Every urge you resist makes you mentally and emotionally stronger."}
+];
+
+let cur=0,zoom=1,x=0,y=0,angle=0,timer=null;
+function renderGallery(){
+const grid=$('galleryGrid');grid.replaceChildren();
+motivation.forEach((p,i)=>{
+const card=make('article','galleryCard');
+const img=new Image();img.src=p.file;img.alt='UMER motivation picture '+(i+1);img.loading='lazy';
+img.onerror=()=>{img.alt='Image not found: '+p.file;img.style.background='#241108'};
+const quote=make('p','');
+const number=make('small','MOTIVATION '+String(i+1).padStart(2,'0'));
+quote.append(number,document.createTextNode(p.quote));
+card.append(img,quote);
+card.onclick=()=>openPhoto(i);
+grid.append(card);
+});
+}
+$('umerButton').onclick=()=>{
+renderGallery();
+$('gallery').classList.add('open');
+$('gallery').scrollTop=0;
+};
+$('galleryClose').onclick=()=>$('gallery').classList.remove('open');
+
+function apply(){ $('big').style.transform=`translate(${x}px,${y}px) scale(${zoom}) rotate(${angle}deg)`; }
+function setZoom(z){
+zoom=Math.min(6,Math.max(1,z));
+if(zoom===1)x=y=0;
+apply();
+}
+function showPhoto(i){
+cur=(i+motivation.length)%motivation.length;
+const p=motivation[cur];
+$('big').src=p.file;$('big').alt='UMER motivation picture '+(cur+1);
+$('photoQuote').textContent=p.quote;
+angle=0;setZoom(1);
+$('info').textContent=`${cur+1} of ${motivation.length} — UMER`;
+[...$('strip').children].forEach((t,n)=>t.classList.toggle('on',n===cur));
+$('strip').children[cur]?.scrollIntoView({inline:'center',block:'nearest'});
+}
+function openPhoto(i){
+$('viewer').classList.add('open');
+document.body.style.overflow='hidden';
+showPhoto(i);
+}
+function stopSlideshow(){clearInterval(timer);timer=null;$('play').textContent='Slideshow'}
+function closePhoto(){
+stopSlideshow();
+$('viewer').classList.remove('open');
+document.body.style.overflow='';
+if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});
+}
+$('closeViewer').onclick=closePhoto;
+$('prevPhoto').onclick=()=>showPhoto(cur-1);
+$('nextPhoto').onclick=()=>showPhoto(cur+1);
+$('in').onclick=()=>setZoom(zoom*1.4);
+$('out').onclick=()=>setZoom(zoom/1.4);
+$('rot').onclick=()=>{angle+=90;apply()};
+$('play').onclick=()=>{
+if(timer)return stopSlideshow();
+timer=setInterval(()=>showPhoto(cur+1),3000);
+$('play').textContent='Pause';
+};
+$('full').onclick=()=>{
+if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});
+else $('viewer').requestFullscreen?.().catch(()=>{});
+};
+$('save').onclick=()=>{
+const p=motivation[cur],a=document.createElement('a');
+a.href=p.file;a.download=p.file.split('/').pop();
+document.body.append(a);a.click();a.remove();
+};
+motivation.forEach((p,i)=>{
+const img=new Image();img.src=p.file;img.alt='Picture '+(i+1);
+img.onclick=()=>showPhoto(i);
+$('strip').append(img);
+});
+
+/* DRAG, SWIPE AND PINCH */
+const stage=$('stage'),pts=new Map();
+let startX=0,lastDist=0,pinched=false;
+stage.onpointerdown=e=>{
+if(e.target.closest('button'))return;
+stage.setPointerCapture(e.pointerId);
+if(!pts.size){startX=e.clientX;pinched=false}
+pts.set(e.pointerId,e);
+lastDist=0;
+};
+stage.onpointermove=e=>{
+const old=pts.get(e.pointerId);
+if(!old)return;
+pts.set(e.pointerId,e);
+if(pts.size===2){
+const [a,b]=[...pts.values()];
+const d=Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY);
+if(lastDist)setZoom(zoom*d/lastDist);
+lastDist=d;pinched=true;
+}else if(zoom>1){
+x+=e.clientX-old.clientX;y+=e.clientY-old.clientY;apply();
+}
+};
+stage.onpointerup=e=>{
+if(!pts.delete(e.pointerId))return;
+const dx=e.clientX-startX;
+if(!pts.size&&!pinched&&zoom===1&&Math.abs(dx)>60)showPhoto(cur+(dx<0?1:-1));
+};
+stage.onpointercancel=e=>pts.delete(e.pointerId);
+stage.onwheel=e=>{e.preventDefault();setZoom(zoom*(e.deltaY<0?1.15:.87))};
+$('big').ondblclick=()=>setZoom(zoom>1?1:2.5);
+
+document.onkeydown=e=>{
+if(!$('viewer').classList.contains('open'))return;
+const keys={
+ArrowLeft:()=>showPhoto(cur-1),
+ArrowRight:()=>showPhoto(cur+1),
+Escape:closePhoto,
+'+':()=>setZoom(zoom*1.4),
+'-':()=>setZoom(zoom/1.4)
+};
+keys[e.key]?.();
+};
 
 /* TIMER */
 let tick;
