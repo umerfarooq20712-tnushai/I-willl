@@ -223,9 +223,18 @@ border-radius:10px;
 font-size:1rem;
 }
 
-.grid .s{background:#a64d23}
-.grid .d{background:#822b24}
-.grid .r{background:#365b5e}
+.grid .s{
+background:linear-gradient(145deg,#e8793f,#963e1d);
+border-color:#ffad70;
+box-shadow:0 0 12px rgba(232,121,63,.25);
+}
+
+.grid .d{
+background:linear-gradient(145deg,#a83232,#561b20);
+border-color:#e65c59;
+box-shadow:0 0 12px rgba(200,50,50,.2);
+}
+
 .grid .today{border:2px solid #ffd0a0}
 .grid button:disabled{opacity:.3}
 
@@ -238,6 +247,100 @@ text-shadow:0 0 25px rgba(232,121,63,.5);
 audio#player{
 width:100%;
 accent-color:var(--orange);
+}
+
+/* CALENDAR STATISTICS */
+
+.stats{
+margin-top:22px;
+padding:20px 16px;
+border:1px solid rgba(232,121,63,.45);
+border-radius:18px;
+background:linear-gradient(145deg,rgba(90,40,20,.35),rgba(15,8,5,.8));
+box-shadow:0 0 20px rgba(232,121,63,.12);
+}
+
+.stats h3{
+font-size:1.45rem;
+font-weight:500;
+color:#ffd0a0;
+margin-bottom:16px;
+}
+
+.chart{
+width:155px;
+height:155px;
+border-radius:50%;
+margin:0 auto 18px;
+background:conic-gradient(#e8793f 0deg 0deg,#a83232 0deg 360deg);
+position:relative;
+box-shadow:0 0 25px rgba(232,121,63,.16);
+}
+
+.chart::after{
+content:"";
+position:absolute;
+inset:27px;
+border-radius:50%;
+background:#170c07;
+border:1px solid rgba(255,173,112,.25);
+}
+
+.chart-center{
+position:absolute;
+z-index:1;
+inset:0;
+display:flex;
+align-items:center;
+justify-content:center;
+flex-direction:column;
+font-size:1.1rem;
+color:#ffdabd;
+}
+
+.chart-center strong{
+font-size:1.8rem;
+color:#ffd0a0;
+}
+
+.legend{
+display:flex;
+flex-direction:column;
+gap:10px;
+text-align:left;
+}
+
+.legend-row{
+display:flex;
+justify-content:space-between;
+align-items:center;
+font-size:1.1rem;
+padding:9px 12px;
+border-radius:10px;
+background:rgba(255,255,255,.035);
+}
+
+.legend-name{
+display:flex;
+align-items:center;
+gap:9px;
+}
+
+.dot{
+width:12px;
+height:12px;
+border-radius:50%;
+display:inline-block;
+}
+
+.orange-dot{background:#e8793f}
+.red-dot{background:#a83232}
+
+#greater{
+margin-top:15px;
+font-size:1.15rem;
+color:#ffd0a0;
+font-style:italic;
 }
 
 #notice{
@@ -265,8 +368,6 @@ pointer-events:none;
 
 <body>
 
-<!-- FIRST SCREEN -->
-
 <main class="screen" id="home">
 
 <div class="window">
@@ -281,8 +382,6 @@ pointer-events:none;
 
 </main>
 
-
-<!-- WELCOME SCREEN -->
 
 <section class="screen hidden" id="next">
 
@@ -316,15 +415,11 @@ his life
 </section>
 
 
-<!-- FEATURE PANEL -->
-
 <div id="panel" hidden>
 
 <div class="wrap">
 
 <button id="close">Back to menu</button>
-
-<!-- CALENDAR -->
 
 <div class="view wrap" id="v-streak">
 
@@ -338,12 +433,47 @@ his life
 
 <div class="grid" id="grid"></div>
 
-<p>Tap a day: orange = successful, red = difficult, blue = rest.</p>
+<p>Tap a day: orange = successful, red = failed.</p>
+
+<!-- PIE CHART -->
+
+<section class="stats">
+
+<h3>Your progress</h3>
+
+<div class="chart" id="chart">
+<div class="chart-center">
+<strong id="total">0</strong>
+<span>marked days</span>
+</div>
+</div>
+
+<div class="legend">
+
+<div class="legend-row">
+<span class="legend-name">
+<span class="dot orange-dot"></span>
+Successful
+</span>
+<strong id="successPercent">0%</strong>
+</div>
+
+<div class="legend-row">
+<span class="legend-name">
+<span class="dot red-dot"></span>
+Failed
+</span>
+<strong id="failedPercent">0%</strong>
+</div>
 
 </div>
 
+<p id="greater">No marked days yet.</p>
 
-<!-- SONGS -->
+</section>
+
+</div>
+
 
 <div class="view wrap" id="v-songs">
 
@@ -357,8 +487,6 @@ his life
 
 </div>
 
-
-<!-- URGE DISTRACTION -->
 
 <div class="view wrap" id="v-urge">
 
@@ -383,7 +511,7 @@ his life
 
 <!-- RAIN AUDIO -->
 
-<audio id="rain" src="brom.mp3" loop preload="auto"></audio>
+<audio id="rain" src="brom.mp3" loop preload="auto" autoplay></audio>
 
 
 <script>
@@ -412,11 +540,8 @@ const lines=[
 let line=Math.floor(Math.random()*lines.length);
 
 function showLine(){
-
 line=(line+1)%lines.length;
-
 $('quote').textContent=$('nextQuote').textContent=lines[line];
-
 }
 
 showLine();
@@ -447,13 +572,22 @@ noticeTimer=setTimeout(
 function playRain(){
 
 if(!home.classList.contains('hidden')){
-audio.play().catch(()=>{});
+audio.play().catch(()=>{
+console.log('Browser blocked automatic audio playback.');
+});
 }
 
 }
 
-// Browsers may block automatic audio until the first user interaction.
+// Try to start audio immediately when the page loads.
+window.addEventListener('load',()=>{
 playRain();
+});
+
+// Also retry when the page becomes active.
+document.addEventListener('visibilitychange',()=>{
+if(!document.hidden)playRain();
+});
 
 home.onpointerdown=e=>{
 if(e.target.id!=='enter')playRain();
@@ -546,6 +680,56 @@ const key=d=>d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();
 const shown=new Date();
 shown.setDate(1);
 
+function updateStats(){
+
+let successful=0;
+let failed=0;
+
+Object.values(days).forEach(v=>{
+
+if(v==='s')successful++;
+if(v==='d')failed++;
+
+});
+
+const total=successful+failed;
+
+const success=total?Math.round(successful/total*100):0;
+const failure=total?100-success:0;
+
+$('total').textContent=total;
+$('successPercent').textContent=success+'%';
+$('failedPercent').textContent=failure+'%';
+
+const successAngle=total?(successful/total)*360:0;
+
+$('chart').style.background=
+`conic-gradient(
+#e8793f 0deg ${successAngle}deg,
+#a83232 ${successAngle}deg 360deg
+)`;
+
+if(!total){
+
+$('greater').textContent='No marked days yet.';
+
+}else if(successful>failed){
+
+$('greater').textContent='Successful days are greater. Keep going!';
+
+}else if(failed>successful){
+
+$('greater').textContent='Failed days are greater. You can start again.';
+
+}else{
+
+$('greater').textContent='Both are equal. Keep building consistency.';
+
+}
+
+}
+
+
 function calendar(){
 
 const y=shown.getFullYear();
@@ -577,12 +761,21 @@ b.disabled=date>now;
 
 b.onclick=()=>{
 
-const order=['','s','d','r'];
+// First tap: successful (orange)
+// Second tap: failed (red)
+// Third tap: clear
 
-const v=order[(order.indexOf(days[k]||'')+1)%4];
+const order=['','s','d'];
 
-if(v)days[k]=v;
-else delete days[k];
+const current=days[k]||'';
+const nextIndex=(order.indexOf(current)+1)%order.length;
+const value=order[nextIndex];
+
+if(value){
+days[k]=value;
+}else{
+delete days[k];
+}
 
 store('days',days);
 calendar();
@@ -598,15 +791,16 @@ const d=new Date();
 
 if(!days[key(d)])d.setDate(d.getDate()-1);
 
-while(days[key(d)]==='s'||days[key(d)]==='r'){
+while(days[key(d)]==='s'){
 
-if(days[key(d)]==='s')c++;
-
+c++;
 d.setDate(d.getDate()-1);
 
 }
 
 $('count').textContent=c+' day streak';
+
+updateStats();
 
 }
 
